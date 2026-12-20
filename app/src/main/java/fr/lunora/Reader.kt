@@ -22,10 +22,10 @@ import androidx.media3.common.*
 import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.*
 
-@Composable fun Reader(course: Course, vm: Library, close: ()->Unit) {
+@Composable fun Reader(course: Course, vm: Library, dark:Boolean, initialSpeed:Float, close: ()->Unit) {
     var page by rememberSaveable { mutableIntStateOf(vm.page(course)) }
     var zoom by rememberSaveable { mutableFloatStateOf(1f) }
-    var speed by rememberSaveable { mutableFloatStateOf(1f) }
+    var speed by rememberSaveable { mutableFloatStateOf(initialSpeed) }
     var loop by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf(false) }
     var track by remember { mutableStateOf("") }
@@ -66,7 +66,7 @@ import kotlinx.coroutines.*
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),verticalAlignment=Alignment.CenterVertically) {
-            TextButton(close) { Text("‹ Cours") }
+            TextButton(close) { Text("‹ Retour") }
             Text(course.title)
             TextButton({zoom=(zoom-.5f).coerceAtLeast(1f)},enabled=zoom>1f){ Text("−") }
             Text("${(zoom*100).toInt()} %")
@@ -85,7 +85,7 @@ import kotlinx.coroutines.*
                     if(value==null) error="Page illisible."
                 }
                 val img=bitmap
-                if(img!=null) Page(img,zoom,zones,track,::play)
+                if(img!=null) Page(img,zoom,zones,track,dark,::play)
                 else if(error.isEmpty()) CircularProgressIndicator()
             }
         }
@@ -121,13 +121,13 @@ import kotlinx.coroutines.*
     }
 }
 
-@Composable private fun Page(img:ImageBitmap,zoom:Float,zones:List<Zone>,track:String,play:(List<String>)->Unit) {
+@Composable private fun Page(img:ImageBitmap,zoom:Float,zones:List<Zone>,track:String,dark:Boolean,play:(List<String>)->Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width=maxWidth*zoom
         val height=width*(img.height.toFloat()/img.width)
         Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState())) {
             Box(Modifier.size(width,height)) {
-                Image(img,null,Modifier.fillMaxSize(),contentScale=ContentScale.FillBounds)
+                Image(img,null,Modifier.fillMaxSize(),contentScale=ContentScale.FillBounds,colorFilter=if(dark) nightPaper else null)
                 for(z in zones) {
                     val (x,y,r,b)=z.rect
                     val w=maxOf(25.dp,width*(r-x)+6.dp)
@@ -135,13 +135,21 @@ import kotlinx.coroutines.*
                     val title=z.ids.first()+if(z.ids.size>1) " à "+z.ids.last() else ""
                     Box(Modifier.offset(width*((x+r)/2)-w/2,height*((y+b)/2)-h/2)
                         .size(w,h).clip(RoundedCornerShape(6.dp))
-                        .background(if(track in z.ids) Color(0xff00684e) else Color(0xee183d82))
+                        .background(if(track in z.ids) Color(0xff00684e) else MaterialTheme.colorScheme.primary)
                         .semantics { contentDescription="Écouter $title" }
                         .clickable { play(z.ids) },contentAlignment=Alignment.Center) {
-                        Text(if(z.ids.size>1) "▶▶" else "▶",color=Color.White,fontSize=11.sp,lineHeight=12.sp)
+                        Text(if(z.ids.size>1) "▶▶" else "▶",color=if(track in z.ids) Color.White else MaterialTheme.colorScheme.onPrimary,fontSize=11.sp,lineHeight=12.sp)
                     }
                 }
             }
         }
     }
 }
+
+// Reverse luminance, keeping a portion of the chroma for diagrams and labels.
+private val nightPaper = ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
+    .20f,-.89f,-.17f,0f,233f,
+    -.43f,-.26f,-.17f,0f,239f,
+    -.43f,-.89f,.46f,0f,252f,
+    0f,0f,0f,1f,0f
+)))

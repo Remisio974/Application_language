@@ -14,3 +14,8 @@ enum class Ambience(val greeting:String, val label:String, val accent:Long, val 
         }
     }
 }
+
+enum class Appearance(val title:String) {
+    AUTO("Auto"), LIGHT("Clair"), DARK("Sombre");
+    fun isDark(hour:Int) = this==DARK || (this==AUTO && hour !in 6..17)
+}

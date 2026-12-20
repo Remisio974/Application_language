@@ -15,8 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -26,7 +28,7 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 
 private enum class Tab(val title:String, val icon:String) {
-    HOME("Accueil","⌂"), COURSES("Cours","本"), SETTINGS("Paramètres","⚙")
+    HOME("Accueil","home"), COURSES("Cours","book"), SETTINGS("Paramètres","gear")
 }
 
 @Composable fun Lunora(vm:Library=viewModel()) {
@@ -40,14 +42,44 @@ private enum class Tab(val title:String, val icon:String) {
     var auto by remember { mutableStateOf(vm.prefs.getBoolean("auto",true)) }
     var dark by remember { mutableStateOf(vm.prefs.getBoolean("darkPages",true)) }
     var speed by remember { mutableFloatStateOf(vm.prefs.getFloat("speed",1f)) }
+    var mode by remember { mutableStateOf(Appearance.entries.find { it.name==vm.prefs.getString("mode","") } ?: Appearance.AUTO) }
+    var animation by remember { mutableStateOf(vm.prefs.getBoolean("intro",true)) }
+    var intro by rememberSaveable { mutableStateOf(animation) }
+    fun setMode(value:Appearance) {
+        mode=value
+        vm.prefs.edit().putString("mode",value.name).apply()
+    }
+    val night=mode.isDark(now.hour)
+    val view=LocalView.current
+    LaunchedEffect(night,intro,view) {
+        val window=(view.context as? android.app.Activity)?.window ?: return@LaunchedEffect
+        val light=!night && !intro
+        WindowCompat.getInsetsController(window,view).apply {
+            isAppearanceLightStatusBars=light
+            isAppearanceLightNavigationBars=light
+        }
+        if(android.os.Build.VERSION.SDK_INT<35) {
+            val bar=if(light) 0xfff4f7fb.toInt() else 0xff0a1125.toInt()
+            window.statusBarColor=bar
+            window.navigationBarColor=bar
+        }
+    }
     val mood=Ambience.at(now.hour,auto)
-    val accent=Color(mood.accent)
-    val panel=Color(mood.panel)
-    val bg=Color(mood.background)
-    val scheme=darkColorScheme(primary=accent,onPrimary=bg,background=bg,surface=bg,
+    val accent=if(night) Color(mood.accent) else when(mood) {
+        Ambience.DAWN -> Color(0xff984727)
+        Ambience.DAY -> Color(0xff14695d)
+        Ambience.NIGHT -> Color(0xff345994)
+    }
+    val panel=if(night) Color(mood.panel) else Color.White
+    val bg=if(night) Color(mood.background) else Color(0xfff4f7fb)
+    val scheme=if(night) darkColorScheme(primary=accent,onPrimary=bg,background=bg,surface=bg,
         secondary=accent,surfaceContainer=panel,surfaceContainerHigh=panel,surfaceContainerHighest=panel,
         secondaryContainer=accent.copy(alpha=.18f),onSecondaryContainer=accent,
         onBackground=Color(0xfff5f6ff),onSurface=Color(0xfff5f6ff),onSurfaceVariant=Color(0xffbec8d8))
+    else lightColorScheme(primary=accent,onPrimary=Color.White,background=bg,surface=bg,
+        secondary=accent,surfaceContainer=panel,surfaceContainerHigh=panel,surfaceContainerHighest=panel,
+        secondaryContainer=accent.copy(alpha=.12f),onSecondaryContainer=accent,
+        onBackground=Color(0xff172447),onSurface=Color(0xff172447),onSurfaceVariant=Color(0xff53657a))
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     var selected by rememberSaveable { mutableIntStateOf(-1) }
     val course=vm.courses.find { it.id==selected }
@@ -60,27 +92,42 @@ private enum class Tab(val title:String, val icon:String) {
     }
     MaterialTheme(colorScheme=scheme) {
         Surface(Modifier.fillMaxSize(),color=bg) {
-            Column(Modifier.safeDrawingPadding()) {
-                if(course!=null) {
-                    key(course.id) { Reader(course,vm,dark,speed) {selected=-1} }
-                } else {
-                    Box(Modifier.weight(1f).fillMaxWidth()) {
-                        when(tab) {
-                            Tab.HOME -> Home(vm,now,importFiles,{tab=Tab.COURSES}) { selected=it }
-                            Tab.COURSES -> Courses(vm,importFiles) { selected=it }
-                            Tab.SETTINGS -> Settings(auto,dark,speed,
-                                { auto=it; vm.prefs.edit().putBoolean("auto",it).apply() },
-                                { dark=it; vm.prefs.edit().putBoolean("darkPages",it).apply() },
-                                { speed=it; vm.prefs.edit().putFloat("speed",it).apply() })
+            Box(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                    listOf(accent.copy(alpha=.10f),Color.Transparent,bg))).safeDrawingPadding()) {
+                    if(course!=null) {
+                        key(course.id) { Reader(course,vm,dark,speed) {selected=-1} }
+                    } else {
+                        Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp),
+                            verticalAlignment=Alignment.CenterVertically) {
+                            Logo(39.dp)
+                            Spacer(Modifier.weight(1f))
+                            FilledIconButton({ setMode(if(night) Appearance.LIGHT else Appearance.DARK) },
+                                colors=IconButtonDefaults.filledIconButtonColors(containerColor=panel,contentColor=accent)) {
+                                Glyph(if(night) "sun" else "moon",if(night) "Mode clair" else "Mode sombre")
+                            }
                         }
-                    }
-                    NavigationBar(containerColor=bg,windowInsets=WindowInsets(0)) {
-                        Tab.entries.forEach { t ->
-                            NavigationBarItem(tab==t,{tab=t},icon={Text(t.icon,fontSize=22.sp)},
-                                label={Text(t.title)},colors=NavigationBarItemDefaults.colors(selectedTextColor=accent))
+                        Box(Modifier.weight(1f).fillMaxWidth()) {
+                            when(tab) {
+                                Tab.HOME -> Home(vm,now,importFiles,{tab=Tab.COURSES}) { selected=it }
+                                Tab.COURSES -> Courses(vm,importFiles) { selected=it }
+                                Tab.SETTINGS -> Settings(mode,::setMode,animation,
+                                    { animation=it; vm.prefs.edit().putBoolean("intro",it).apply() },
+                                    { intro=true },auto,dark,speed,
+                                    { auto=it; vm.prefs.edit().putBoolean("auto",it).apply() },
+                                    { dark=it; vm.prefs.edit().putBoolean("darkPages",it).apply() },
+                                    { speed=it; vm.prefs.edit().putFloat("speed",it).apply() })
+                            }
+                        }
+                        NavigationBar(containerColor=panel,windowInsets=WindowInsets(0)) {
+                            Tab.entries.forEach { t ->
+                                NavigationBarItem(tab==t,{tab=t},icon={Glyph(t.icon)},
+                                    label={Text(t.title)},colors=NavigationBarItemDefaults.colors(selectedTextColor=accent))
+                            }
                         }
                     }
                 }
+                if(intro) Launch { intro=false }
             }
         }
     }
@@ -96,52 +143,61 @@ private enum class Tab(val title:String, val icon:String) {
     val blocks=listOf("Révision" to 5,"Nouvelle leçon" to 10,"Lecture et écriture" to 5,"Écoute et oral" to 10)
     val minutes=blocks.indices.sumOf { if(mask and (1 shl it)!=0) blocks[it].second else 0 }
     val colors=MaterialTheme.colorScheme
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            Image(painterResource(R.drawable.lunora),null,Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)))
-            Spacer(Modifier.width(10.dp))
-            Text("Lunora",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
-            Spacer(Modifier.weight(1f))
-            Text("日本語   A1",color=colors.primary)
-        }
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
-            .background(Brush.horizontalGradient(listOf(colors.surfaceContainer,Color(0xff0a234f))))) {
-            val art=ImageBitmap.imageResource(R.drawable.nolu)
-            Canvas(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.41f).aspectRatio(512f/815)) {
-                drawImage(art,srcOffset=IntOffset(1024,0),srcSize=IntSize(512,815),
-                    dstSize=IntSize(size.width.toInt(),size.height.toInt()))
-                drawRect(Brush.horizontalGradient(listOf(colors.surfaceContainer,Color.Transparent),endX=size.width*.28f))
-            }
-            Column(Modifier.fillMaxWidth(.61f).padding(start=18.dp,top=22.dp,bottom=22.dp),
-                verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                Text(date.replaceFirstChar{it.uppercase()},color=colors.primary,style=MaterialTheme.typography.labelLarge)
-                Text(Ambience.at(now.hour,true).greeting+" !",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
-                Text(if(c==null) "Prêt pour ton premier cours ?" else c.title+" · p. ${page+1}")
-                Button({ if(c==null) onImport() else open(c.id) },enabled=!vm.busy,contentPadding=PaddingValues(horizontal=14.dp)) {
-                    Text(if(vm.busy) "Chargement…" else if(c==null) "Importer" else if(vm.last==c.id) "Reprendre" else "Commencer")
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=19.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
+            .background(Brush.horizontalGradient(listOf(Color(0xff19386a),Color(0xff10244a))))) {
+            Nolu(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.44f).widthIn(max=190.dp))
+            CompositionLocalProvider(LocalContentColor provides Color.White) {
+                Column(Modifier.fillMaxWidth(.61f).padding(start=18.dp,top=20.dp,bottom=18.dp),
+                    verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                    Text(date.uppercase(Locale.FRENCH),color=Color(0xffbcd8ff),style=MaterialTheme.typography.labelSmall,letterSpacing=1.sp)
+                    Text(Ambience.at(now.hour,true).greeting+" Rémi !",fontSize=22.sp,fontWeight=FontWeight.Bold)
+                    Text(if(c==null) "Prêt pour ton premier cours ?" else "On reprend ensemble ?",fontSize=14.sp)
+                    Button({ if(c==null) onImport() else open(c.id) },enabled=!vm.busy,
+                        colors=ButtonDefaults.buttonColors(containerColor=Color(0xffecf5ff),contentColor=Color(0xff173662)),
+                        contentPadding=PaddingValues(horizontal=12.dp)) {
+                        Glyph(if(c==null) "plus" else "play",modifier=Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if(vm.busy) "Chargement…" else if(c==null) "Importer" else if(vm.last==c.id) "Reprendre" else "Commencer")
+                    }
                 }
             }
         }
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            Text("Ma séance",Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-            Text("$minutes / 30 min",color=colors.primary)
+        if(c!=null) Row(Modifier.fillMaxWidth().clickable(onClick=browse).heightIn(min=48.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            BadgeIcon("book",colors.primary)
+            Column(Modifier.weight(1f)) {
+                Text(c.title,fontWeight=FontWeight.Bold)
+                Text("Irodori · Page ${page+1} sur ${c.pages.size}",style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
+            }
+            Glyph("arrow","Voir mes cours")
         }
-        LinearProgressIndicator(progress={minutes/30f},modifier=Modifier.fillMaxWidth(),trackColor=colors.surfaceContainer)
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.surfaceContainer)) {
+        Text("Ma séance",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.surfaceContainer).padding(14.dp)) {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Text("$minutes / 30 min",Modifier.weight(1f),fontWeight=FontWeight.Bold)
+                Text("${mask.countOneBits()} sur 4",color=colors.primary)
+            }
+            LinearProgressIndicator(progress={minutes/30f},modifier=Modifier.fillMaxWidth().padding(vertical=10.dp),
+                trackColor=colors.primary.copy(alpha=.14f))
             blocks.forEachIndexed { i,(title,time) ->
                 val bit=1 shl i
-                Row(Modifier.fillMaxWidth().clickable {
+                Row(Modifier.fillMaxWidth().toggleable(mask and bit!=0,role=Role.Checkbox) {
                     mask=mask xor bit
                     vm.prefs.edit().putString("day",today).putInt("blocks",mask).apply()
-                }.padding(horizontal=16.dp,vertical=15.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Checkbox(mask and bit!=0,null,colors=CheckboxDefaults.colors(checkedColor=colors.primary,checkmarkColor=colors.background))
-                    Text(title,Modifier.weight(1f).padding(horizontal=12.dp))
-                    Text("$time min",color=colors.onSurfaceVariant)
+                }.heightIn(min=58.dp),verticalAlignment=Alignment.CenterVertically) {
+                    BadgeIcon(listOf("cards","book","pen","audio")[i],
+                        listOf(colors.primary,Color(0xff937aea),Color(0xffd58439),Color(0xff309d9f))[i])
+                    Text(title,Modifier.weight(1f).padding(horizontal=8.dp),fontWeight=FontWeight.Medium,fontSize=14.sp)
+                    Text("$time min",color=colors.onSurfaceVariant,fontSize=12.sp)
+                    Checkbox(mask and bit!=0,null,modifier=Modifier.padding(start=8.dp),
+                        colors=CheckboxDefaults.colors(checkedColor=colors.primary,checkmarkColor=colors.onPrimary))
                 }
+                if(i<3) HorizontalDivider(color=colors.onSurface.copy(alpha=.08f))
             }
         }
         Text(if(minutes==30) "Séance terminée, bravo !" else "Coche chaque activité quand tu l’as terminée.",style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
-        OutlinedButton(browse,Modifier.fillMaxWidth()) { Text("Voir mes cours") }
+
     }
 }
 
@@ -156,14 +212,30 @@ private enum class Tab(val title:String, val icon:String) {
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         item {
             Text("Mes cours",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
-            Text("${vm.courses.count { it.id>0 }} / 18 leçons · ${vm.courses.sumOf { it.tracks.size }} pistes")
+            Text("Irodori · A1 · ${vm.courses.count { it.id>0 }} / 18 leçons · ${vm.courses.sumOf { it.tracks.size }} pistes")
+            vm.courses.find { it.id==vm.last }?.let { c ->
+                Heading("En cours")
+                val n=vm.page(c)+1
+                val fraction=n.toFloat()/c.pages.size
+                Card(onClick={open(c.id)},modifier=Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(c.title,fontWeight=FontWeight.Bold)
+                        Text("Page $n sur ${c.pages.size} · ${(fraction*100).toInt()} %")
+                        LinearProgressIndicator(progress={fraction},modifier=Modifier.fillMaxWidth().padding(vertical=10.dp))
+                        Text("Reprendre la leçon",color=MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+            Heading("Bibliothèque")
             if(vm.busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical=12.dp))
-            else OutlinedButton(onImport,Modifier.fillMaxWidth().padding(top=10.dp)) { Text("Importer des packs ZIP") }
+            else Button(onImport,Modifier.fillMaxWidth()) { Glyph("plus"); Text("  Importer des packs ZIP") }
             if(vm.message.isNotEmpty()) Text(vm.message)
         }
         items(vm.courses,key={it.id}) { c ->
             Card(onClick={open(c.id)},modifier=Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
+                Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    BadgeIcon("book",MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(c.title,fontWeight=FontWeight.Bold)
                         val bytes=remember(c) { c.dir.listFiles().orEmpty().sumOf { it.length() } }
@@ -176,26 +248,51 @@ private enum class Tab(val title:String, val icon:String) {
     }
 }
 
-@Composable private fun Settings(auto:Boolean,dark:Boolean,speed:Float,
+@Composable private fun Settings(mode:Appearance,setMode:(Appearance)->Unit,animation:Boolean,setAnimation:(Boolean)->Unit,
+    replay:()->Unit,auto:Boolean,dark:Boolean,speed:Float,
     setAuto:(Boolean)->Unit,setDark:(Boolean)->Unit,setSpeed:(Float)->Unit) {
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=19.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text("Paramètres",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
-        Text("Apparence",color=MaterialTheme.colorScheme.primary)
-        Setting("Ambiance automatique",if(auto) "Pêche de 6 h à 11 h, menthe de 11 h à 18 h, puis bleu nuit. Le fond reste sombre." else "Bleu nuit toute la journée.",auto,setAuto)
-        Setting("Manuel en mode sombre","Désactive cette option pour afficher les couleurs d’origine du manuel.",dark,setDark)
-        Text("Audio",color=MaterialTheme.colorScheme.primary)
-        Text("Vitesse à l’ouverture d’un cours")
-        Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.horizontalScroll(rememberScrollState())) {
-            listOf(.75f,1f,1.25f).forEach { s ->
-                FilterChip(speed==s,{setSpeed(s)},{Text(s.toString().replace('.',',')+"×")})
-            }
-        }
-        Text("Lunora  ·  0.2.0",color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Apparence",fontWeight=FontWeight.Bold,fontSize=19.sp)
+        Choices(Appearance.entries.map { it.title },mode.ordinal) { setMode(Appearance.entries[it]) }
+        Setting("Ambiance au fil du jour","Pêche, menthe puis bleu nuit",auto,setAuto)
+        Setting("Manuel en mode sombre","Pour les pages Irodori",dark,setDark)
+        Text("Au démarrage",fontWeight=FontWeight.Bold,fontSize=19.sp)
+        Setting("Animation de Nolu","À l’ouverture de Lunora",animation,setAnimation)
+        TextButton(replay) { Glyph("repeat"); Text("  Revoir l’animation") }
+        Text("Audio",fontWeight=FontWeight.Bold,fontSize=19.sp)
+        Text("Vitesse de lecture par défaut")
+        val speeds=listOf(.75f,1f,1.25f)
+        Choices(listOf("0,75 ×","1 ×","1,25 ×"),speeds.indexOf(speed)) { setSpeed(speeds[it]) }
     }
 }
+
+@Composable private fun Choices(labels:List<String>,selected:Int,choose:(Int)->Unit) {
+    val colors=MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(colors.surfaceContainer).padding(5.dp)) {
+        labels.forEachIndexed { index,title ->
+            val active=index==selected
+            TextButton({ choose(index) },Modifier.weight(1f),shape=RoundedCornerShape(14.dp),
+                contentPadding=PaddingValues(2.dp),colors=ButtonDefaults.textButtonColors(
+                    containerColor=if(active) colors.primary else Color.Transparent,
+                    contentColor=if(active) colors.onPrimary else colors.onSurfaceVariant)) { Text(title) }
+        }
+    }
+}
+
+@Composable private fun Heading(title:String) {
+    Text(title,Modifier.padding(top=20.dp,bottom=10.dp),fontWeight=FontWeight.Bold,fontSize=20.sp)
+}
+
+@Composable private fun BadgeIcon(name:String,color:Color) {
+    Box(Modifier.size(35.dp).clip(RoundedCornerShape(12.dp)).background(color.copy(alpha=.14f)),contentAlignment=Alignment.Center) {
+        CompositionLocalProvider(LocalContentColor provides color) { Glyph(name) }
+    }
+}
+
 @Composable private fun Setting(title:String,detail:String,checked:Boolean,update:(Boolean)->Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
-        .clickable { update(!checked) }.padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
+        .toggleable(checked,role=Role.Switch,onValueChange=update).padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end=12.dp)) {
             Text(title,fontWeight=FontWeight.Bold)
             Spacer(Modifier.height(6.dp))

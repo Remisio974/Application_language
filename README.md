@@ -1,12 +1,16 @@
-# Lunora · 0.2.0
+# Lunora · 0.2.1
 
-Premier lecteur Android hors ligne pour les cours de japonais A1. Android 8 ou plus récent. Kotlin, Compose Material 3, Media3. Interface française et mode sombre sur tous les écrans.
+Premier lecteur Android hors ligne pour les cours de japonais A1. Android 8 ou plus récent. Kotlin, Compose Material 3, Media3. Interface française avec modes clair, sombre et automatique.
 
 ## Accueil et préférences
 
 L’accueil propose la reprise du dernier cours et une liste quotidienne de quatre activités. Les minutes correspondent aux blocs cochés manuellement, sans minuteur. La liste se réinitialise à la date locale suivante.
 
-Nolu reste identique. Par défaut, les accents sont pêche de 6 h à 11 h, menthe de 11 h à 18 h et bleu nuit le reste du temps. Dans Paramètres, désactiver l’ambiance automatique pour garder le bleu nuit. On peut aussi rétablir les couleurs du manuel et régler la vitesse initiale des pistes. Le filtre sombre modifie le rendu des illustrations sans changer les fichiers.
+Au lancement, toucher l’écran permet de passer les 2,6 secondes d’animation. Dans Paramètres, on peut la désactiver ou la revoir. L’en-tête conserve uniquement le logo à gauche. Le bouton soleil ou lune à droite active un mode fixe.
+
+Le mode Auto est clair de 6 h à 18 h et sombre le reste du temps, selon l’heure locale. Le choix du filtre du manuel est indépendant. L’indicateur de la leçon affiche la position de lecture.
+
+Nolu reste identique. Par défaut, les accents sont pêche de 6 h à 11 h, menthe de 11 h à 18 h et bleu nuit le reste du temps. Dans Paramètres, désactiver « Ambiance au fil du jour » pour conserver les accents bleus. On peut aussi rétablir les couleurs du manuel et régler la vitesse initiale des pistes. Le filtre sombre modifie le rendu des illustrations sans changer les fichiers.
 
 ## Essayer sur téléphone
 
@@ -52,4 +56,4 @@ $env:LUNORA_BUNDLE='C:\Packs\Lunora_A1_packs.zip'
 
 ## Périmètre
 
-Les positions et les associations reposent sur les numéros imprimés. La vérification visuelle et auditive sur appareil reste à faire. Les 3 thèmes utilisent la planche Nolu et le visuel du croissant fournis dans le projet. La position, les préférences et la séance du jour sont enregistrés via SharedPreferences. Le suivi Room, les révisions espacées, les kana, le tracé, les transcriptions, la séance guidée, les rappels et l’export chiffré restent à développer.
+Les positions et les associations reposent sur les numéros imprimés. La vérification visuelle et auditive sur appareil reste à faire. Les écrans utilisent la planche Nolu et le visuel du croissant fournis dans le projet. La position, les préférences et la séance du jour sont enregistrés via SharedPreferences. Le suivi Room, les révisions espacées, les kana, le tracé, les transcriptions, la séance guidée, les rappels et l’export chiffré restent à développer.

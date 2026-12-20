@@ -1,1 +1,49 @@
-# Application_language
+# Lunora · 0.1.0
+
+Premier lecteur Android hors ligne pour les cours de japonais A1. Android 8 ou plus récent. Kotlin, Compose Material 3, Media3. Interface française, thèmes Lueur, Matcha et Yoru.
+
+## Essayer sur téléphone
+
+1. Installer l’APK de test. Garder les ZIP intacts dans Téléchargements.
+2. Choisir « Importer des packs ZIP » puis Lunora_L01.zip pour un essai ou Lunora_A1_packs.zip pour le niveau complet. Prévoir environ 350 Mo libres en plus du fichier téléchargé pour l’import complet. Laisser l’application ouverte pendant la copie.
+3. Ouvrir la leçon 1. Le premier bouton bleu lance 01-01. Sur la page 5, le bouton double enchaîne 01-10 à 01-13. Les boutons sous la page permettent aussi de choisir une piste.
+4. Essayer le zoom + et −, faire glisser la page agrandie, régler la vitesse, écouter toute la page ou activer la boucle sur une piste. La lecture se met en pause en arrière-plan.
+5. Revenir aux cours puis rouvrir l’application en mode avion. Vérifier la dernière page et le thème. « Retirer » supprime la copie privée et conserve la page. Le réimport global ignore les cours déjà présents.
+
+## Compiler sur Windows
+
+Ouvrir le dossier contenant settings.gradle.kts avec Android Studio. Installer le SDK 35 et les Build Tools 35.0.0, sélectionner un JDK 21 pour Gradle. La première synchronisation télécharge les dépendances. Dans PowerShell, à la racine du projet, lancer les commandes suivantes.
+
+```powershell
+.\gradlew.bat assembleDebug testDebugUnitTest
+```
+
+L’APK est produit dans app/build/outputs/apk/debug. La signature de développement est locale. Une autre clé exige une désinstallation préalable qui efface les données privées. Aucune clé de signature n’est fournie.
+
+## Refaire les packs en local
+
+Le dossier source doit contenir le manuel français intégral de 515 pages et les 465 MP3 décompressés à sa racine. Les coordonnées de tools/Lunora_A1.json sont propres à cette édition. Les pages 42 à 505 couvrent le japonais en classe et les 18 leçons. Le manuel et les pistes de la Fondation du Japon restent réservés à l’usage personnel. Ne pas redistribuer les packs.
+
+```powershell
+py -m pip install PyMuPDF Pillow
+py tools/packs.py C:\Irodori C:\Packs --lesson 1
+py tools/packs.py C:\Irodori C:\Packs
+```
+
+Chaque ZIP contient manifest.json, des pages p1.webp à pN.webp et les MP3 au format 01-01.mp3. Les coordonnées sont relatives au coin supérieur gauche. Le contrôle SHA-256 des fichiers détecte une altération par rapport au manifeste. Il ne garantit pas la provenance. Utiliser uniquement des packs de confiance. Pour recréer le ZIP global, exécuter dans le dossier contenant les 19 ZIP la commande suivante.
+
+```powershell
+py -c "import zipfile,glob; z=zipfile.ZipFile('Lunora_A1_packs.zip','w',zipfile.ZIP_STORED); [z.write(f) for f in sorted(glob.glob('Lunora_L??.zip'))]; z.close()"
+```
+
+Pour exécuter aussi les tests d’intégration depuis la racine du projet, définir les deux variables avant de lancer Gradle.
+
+```powershell
+$env:LUNORA_PACKS='C:\Packs'
+$env:LUNORA_BUNDLE='C:\Packs\Lunora_A1_packs.zip'
+.\gradlew.bat testDebugUnitTest --rerun-tasks
+```
+
+## Périmètre
+
+Les positions et les associations reposent sur les numéros imprimés. La vérification visuelle et auditive sur appareil reste à faire. Les 3 thèmes utilisent la planche Nolu et le visuel du croissant fournis dans le projet. La position et le thème sont enregistrés via SharedPreferences. Le suivi Room, les révisions espacées, les kana, le tracé, les transcriptions, la séance guidée, les rappels et l’export chiffré restent à développer.

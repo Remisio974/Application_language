@@ -1,0 +1,828 @@
+Mot	こんにちは	こんにちは	bonjour	1
+Mot	おはよう	おはよう	bonjour le matin	1
+Mot	こんばんは	こんばんは	bonsoir	1
+Mot	ありがとう	ありがとう	merci	1
+Mot	さようなら	さようなら	au revoir	1
+Mot	はい	はい	oui	1
+Mot	いいえ	いいえ	non	1
+Mot	すみません	すみません	excusez-moi	1
+Mot	どうぞ	どうぞ	je vous en prie	1
+Mot	どうも	どうも	merci bien	1
+Mot	またね	またね	à bientôt	1
+Mot	おやすみ	おやすみ	bonne nuit	1
+Mot	ごめんなさい	ごめんなさい	pardon	1
+Mot	はじめまして	はじめまして	enchanté	1
+Mot	お願いします	おねがいします	s’il vous plaît	1
+Mot	どういたしまして	どういたしまして	de rien	1
+Mot	いただきます	いただきます	avant de manger	1
+Mot	ごちそうさまでした	ごちそうさまでした	merci pour le repas	1
+Mot	ただいま	ただいま	je suis rentré	1
+Mot	おかえり	おかえり	bon retour	1
+Mot	私	わたし	moi	2
+Mot	あなた	あなた	toi	2
+Mot	彼	かれ	il	2
+Mot	彼女	かのじょ	elle	2
+Mot	私たち	わたしたち	nous	2
+Mot	人	ひと	personne	2
+Mot	男	おとこ	homme	2
+Mot	女	おんな	femme	2
+Mot	子供	こども	enfant	2
+Mot	大人	おとな	adulte	2
+Mot	友達	ともだち	ami	2
+Mot	家族	かぞく	famille	2
+Mot	父	ちち	mon père	2
+Mot	母	はは	ma mère	2
+Mot	兄	あに	mon frère aîné	2
+Mot	姉	あね	ma sœur aînée	2
+Mot	弟	おとうと	petit frère	2
+Mot	妹	いもうと	petite sœur	2
+Mot	お父さん	おとうさん	papa	2
+Mot	お母さん	おかあさん	maman	2
+Mot	名前	なまえ	nom	3
+Mot	国	くに	pays	3
+Mot	日本	にほん	Japon	3
+Mot	日本語	にほんご	japonais	3
+Mot	日本人	にほんじん	personne japonaise	3
+Mot	英語	えいご	anglais	3
+Mot	フランス	フランス	France	3
+Mot	フランス語	フランスご	français	3
+Mot	中国	ちゅうごく	Chine	3
+Mot	韓国	かんこく	Corée du Sud	3
+Mot	アメリカ	アメリカ	États-Unis	3
+Mot	外国	がいこく	étranger (pays)	3
+Mot	外国人	がいこくじん	personne étrangère	3
+Mot	東京	とうきょう	Tokyo	3
+Mot	大阪	おおさか	Osaka	3
+Mot	京都	きょうと	Kyoto	3
+Mot	町	まち	ville	3
+Mot	村	むら	village	3
+Mot	住所	じゅうしょ	adresse	3
+Mot	電話	でんわ	téléphone	3
+Mot	ゼロ	ゼロ	zéro	4
+Mot	一	いち	un	4
+Mot	二	に	deux	4
+Mot	三	さん	trois	4
+Mot	四	よん	quatre	4
+Mot	五	ご	cinq	4
+Mot	六	ろく	six	4
+Mot	七	なな	sept	4
+Mot	八	はち	huit	4
+Mot	九	きゅう	neuf	4
+Mot	十	じゅう	dix	4
+Mot	百	ひゃく	cent	4
+Mot	千	せん	mille	4
+Mot	一万	いちまん	dix mille	4
+Mot	一つ	ひとつ	une chose	4
+Mot	二つ	ふたつ	deux choses	4
+Mot	三つ	みっつ	trois choses	4
+Mot	一人	ひとり	une personne	4
+Mot	二人	ふたり	deux personnes	4
+Mot	何人	なんにん	combien de personnes	4
+Mot	何	なに	quoi	5
+Mot	誰	だれ	qui	5
+Mot	いつ	いつ	quand	5
+Mot	どこ	どこ	où	5
+Mot	どう	どう	comment	5
+Mot	どうして	どうして	pourquoi	5
+Mot	いくら	いくら	combien (prix)	5
+Mot	いくつ	いくつ	combien (nombre)	5
+Mot	どれ	どれ	lequel	5
+Mot	どんな	どんな	quel genre de	5
+Mot	これ	これ	ceci	5
+Mot	それ	それ	cela	5
+Mot	あれ	あれ	cela là-bas	5
+Mot	この	この	ce… ici	5
+Mot	その	その	ce… là	5
+Mot	あの	あの	ce… là-bas	5
+Mot	ここ	ここ	ici	5
+Mot	そこ	そこ	là	5
+Mot	あそこ	あそこ	là-bas	5
+Mot	どちら	どちら	de quel côté	5
+Mot	今日	きょう	aujourd’hui	6
+Mot	昨日	きのう	hier	6
+Mot	明日	あした	demain	6
+Mot	一昨日	おととい	avant-hier	6
+Mot	明後日	あさって	après-demain	6
+Mot	毎日	まいにち	tous les jours	6
+Mot	朝	あさ	matin	6
+Mot	昼	ひる	midi	6
+Mot	夜	よる	nuit	6
+Mot	夕方	ゆうがた	fin d’après-midi	6
+Mot	今	いま	maintenant	6
+Mot	時間	じかん	temps disponible	6
+Mot	時計	とけい	horloge	6
+Mot	午前	ごぜん	avant midi	6
+Mot	午後	ごご	après-midi	6
+Mot	半	はん	moitié	6
+Mot	一分	いっぷん	une minute	6
+Mot	一時	いちじ	une heure (cadran)	6
+Mot	何時	なんじ	quelle heure	6
+Mot	今朝	けさ	ce matin	6
+Mot	月曜日	げつようび	lundi	7
+Mot	火曜日	かようび	mardi	7
+Mot	水曜日	すいようび	mercredi	7
+Mot	木曜日	もくようび	jeudi	7
+Mot	金曜日	きんようび	vendredi	7
+Mot	土曜日	どようび	samedi	7
+Mot	日曜日	にちようび	dimanche	7
+Mot	週末	しゅうまつ	week-end	7
+Mot	今週	こんしゅう	cette semaine	7
+Mot	来週	らいしゅう	semaine prochaine	7
+Mot	先週	せんしゅう	semaine dernière	7
+Mot	今月	こんげつ	ce mois-ci	7
+Mot	来月	らいげつ	mois prochain	7
+Mot	先月	せんげつ	mois dernier	7
+Mot	今年	ことし	cette année	7
+Mot	去年	きょねん	année dernière	7
+Mot	来年	らいねん	année prochaine	7
+Mot	毎年	まいとし	chaque année	7
+Mot	誕生日	たんじょうび	anniversaire	7
+Mot	休み	やすみ	congé	7
+Mot	学校	がっこう	école	8
+Mot	大学	だいがく	université	8
+Mot	学生	がくせい	étudiant	8
+Mot	先生	せんせい	professeur	8
+Mot	教室	きょうしつ	salle de classe	8
+Mot	授業	じゅぎょう	cours	8
+Mot	宿題	しゅくだい	devoirs	8
+Mot	試験	しけん	examen	8
+Mot	練習	れんしゅう	entraînement	8
+Mot	勉強	べんきょう	études	8
+Mot	本	ほん	livre	8
+Mot	辞書	じしょ	dictionnaire	8
+Mot	ノート	ノート	cahier	8
+Mot	紙	かみ	papier	8
+Mot	鉛筆	えんぴつ	crayon	8
+Mot	ペン	ペン	stylo	8
+Mot	消しゴム	けしゴム	gomme	8
+Mot	質問	しつもん	question	8
+Mot	答え	こたえ	réponse	8
+Mot	漢字	かんじ	caractère chinois	8
+Mot	食べる	たべる	manger	9
+Mot	飲む	のむ	boire	9
+Mot	見る	みる	regarder	9
+Mot	聞く	きく	écouter	9
+Mot	読む	よむ	lire	9
+Mot	書く	かく	écrire	9
+Mot	話す	はなす	parler	9
+Mot	行く	いく	aller	9
+Mot	来る	くる	venir	9
+Mot	帰る	かえる	rentrer	9
+Mot	起きる	おきる	se lever	9
+Mot	寝る	ねる	se coucher	9
+Mot	働く	はたらく	travailler	9
+Mot	休む	やすむ	se reposer	9
+Mot	買う	かう	acheter	9
+Mot	売る	うる	vendre	9
+Mot	会う	あう	rencontrer	9
+Mot	待つ	まつ	attendre	9
+Mot	する	する	faire	9
+Mot	ある	ある	exister (chose)	9
+Mot	いる	いる	être présent (animé)	10
+Mot	分かる	わかる	comprendre	10
+Mot	知る	しる	apprendre une information	10
+Mot	思う	おもう	penser	10
+Mot	言う	いう	dire	10
+Mot	教える	おしえる	enseigner	10
+Mot	習う	ならう	apprendre auprès de quelqu’un	10
+Mot	覚える	おぼえる	mémoriser	10
+Mot	忘れる	わすれる	oublier	10
+Mot	使う	つかう	utiliser	10
+Mot	作る	つくる	fabriquer	10
+Mot	洗う	あらう	laver	10
+Mot	開ける	あける	ouvrir	10
+Mot	閉める	しめる	fermer	10
+Mot	入る	はいる	entrer	10
+Mot	出る	でる	sortir	10
+Mot	立つ	たつ	se lever debout	10
+Mot	座る	すわる	s’asseoir	10
+Mot	持つ	もつ	tenir	10
+Mot	取る	とる	prendre	10
+Mot	大きい	おおきい	grand	11
+Mot	小さい	ちいさい	petit	11
+Mot	新しい	あたらしい	nouveau	11
+Mot	古い	ふるい	ancien	11
+Mot	高い	たかい	haut ou cher	11
+Mot	低い	ひくい	bas	11
+Mot	安い	やすい	bon marché	11
+Mot	長い	ながい	long	11
+Mot	短い	みじかい	court	11
+Mot	広い	ひろい	spacieux	11
+Mot	狭い	せまい	étroit	11
+Mot	重い	おもい	lourd	11
+Mot	軽い	かるい	léger	11
+Mot	遠い	とおい	éloigné	11
+Mot	近い	ちかい	proche	11
+Mot	速い	はやい	rapide	11
+Mot	遅い	おそい	lent ou tardif	11
+Mot	早い	はやい	matinal	11
+Mot	明るい	あかるい	lumineux	11
+Mot	暗い	くらい	sombre	11
+Mot	いい	いい	bon	12
+Mot	悪い	わるい	mauvais	12
+Mot	楽しい	たのしい	amusant	12
+Mot	面白い	おもしろい	intéressant	12
+Mot	つまらない	つまらない	ennuyeux	12
+Mot	難しい	むずかしい	difficile	12
+Mot	易しい	やさしい	facile	12
+Mot	忙しい	いそがしい	occupé	12
+Mot	暇	ひま	libre (temps)	12
+Mot	元気	げんき	en forme	12
+Mot	静か	しずか	calme	12
+Mot	にぎやか	にぎやか	animé	12
+Mot	有名	ゆうめい	célèbre	12
+Mot	便利	べんり	pratique	12
+Mot	きれい	きれい	joli ou propre	12
+Mot	好き	すき	apprécié	12
+Mot	嫌い	きらい	détesté	12
+Mot	上手	じょうず	habile	12
+Mot	下手	へた	maladroit	12
+Mot	大丈夫	だいじょうぶ	ça va	12
+Mot	水	みず	eau	13
+Mot	お茶	おちゃ	thé	13
+Mot	紅茶	こうちゃ	thé noir	13
+Mot	牛乳	ぎゅうにゅう	lait	13
+Mot	コーヒー	コーヒー	café	13
+Mot	ジュース	ジュース	jus	13
+Mot	ビール	ビール	bière	13
+Mot	お酒	おさけ	alcool	13
+Mot	ご飯	ごはん	riz cuit ou repas	13
+Mot	朝ご飯	あさごはん	petit-déjeuner	13
+Mot	昼ご飯	ひるごはん	déjeuner	13
+Mot	晩ご飯	ばんごはん	dîner	13
+Mot	パン	パン	pain	13
+Mot	卵	たまご	œuf	13
+Mot	肉	にく	viande	13
+Mot	魚	さかな	poisson	13
+Mot	野菜	やさい	légumes	13
+Mot	果物	くだもの	fruits	13
+Mot	米	こめ	riz cru	13
+Mot	料理	りょうり	cuisine (plats)	13
+Mot	りんご	りんご	pomme	14
+Mot	みかん	みかん	mandarine	14
+Mot	バナナ	バナナ	banane	14
+Mot	いちご	いちご	fraise	14
+Mot	トマト	トマト	tomate	14
+Mot	じゃがいも	じゃがいも	pomme de terre	14
+Mot	にんじん	にんじん	carotte	14
+Mot	玉ねぎ	たまねぎ	oignon	14
+Mot	塩	しお	sel	14
+Mot	砂糖	さとう	sucre	14
+Mot	醤油	しょうゆ	sauce soja	14
+Mot	寿司	すし	sushi	14
+Mot	ラーメン	ラーメン	ramen	14
+Mot	そば	そば	nouilles de sarrasin	14
+Mot	うどん	うどん	nouilles épaisses	14
+Mot	カレー	カレー	curry	14
+Mot	ケーキ	ケーキ	gâteau	14
+Mot	お菓子	おかし	friandise	14
+Mot	おいしい	おいしい	délicieux	14
+Mot	甘い	あまい	sucré	14
+Mot	家	いえ	maison	15
+Mot	部屋	へや	pièce	15
+Mot	台所	だいどころ	cuisine (pièce)	15
+Mot	玄関	げんかん	entrée du logement	15
+Mot	庭	にわ	jardin	15
+Mot	窓	まど	fenêtre	15
+Mot	ドア	ドア	porte	15
+Mot	壁	かべ	mur	15
+Mot	床	ゆか	sol	15
+Mot	机	つくえ	bureau (meuble)	15
+Mot	椅子	いす	chaise	15
+Mot	ベッド	ベッド	lit	15
+Mot	布団	ふとん	futon	15
+Mot	電気	でんき	électricité	15
+Mot	冷蔵庫	れいぞうこ	réfrigérateur	15
+Mot	テレビ	テレビ	télévision	15
+Mot	お風呂	おふろ	bain	15
+Mot	トイレ	トイレ	toilettes	15
+Mot	鍵	かぎ	clé	15
+Mot	箱	はこ	boîte	15
+Mot	店	みせ	magasin	16
+Mot	駅	えき	gare	16
+Mot	銀行	ぎんこう	banque	16
+Mot	郵便局	ゆうびんきょく	bureau de poste	16
+Mot	図書館	としょかん	bibliothèque	16
+Mot	病院	びょういん	hôpital	16
+Mot	会社	かいしゃ	entreprise	16
+Mot	仕事	しごと	travail	16
+Mot	公園	こうえん	parc	16
+Mot	映画館	えいがかん	cinéma	16
+Mot	食堂	しょくどう	cantine	16
+Mot	レストラン	レストラン	restaurant	16
+Mot	ホテル	ホテル	hôtel	16
+Mot	スーパー	スーパー	supermarché	16
+Mot	コンビニ	コンビニ	supérette	16
+Mot	デパート	デパート	grand magasin	16
+Mot	本屋	ほんや	librairie	16
+Mot	空港	くうこう	aéroport	16
+Mot	神社	じんじゃ	sanctuaire shinto	16
+Mot	お寺	おてら	temple bouddhiste	16
+Mot	車	くるま	voiture	17
+Mot	電車	でんしゃ	train électrique	17
+Mot	地下鉄	ちかてつ	métro	17
+Mot	自転車	じてんしゃ	vélo	17
+Mot	バス	バス	bus	17
+Mot	タクシー	タクシー	taxi	17
+Mot	飛行機	ひこうき	avion	17
+Mot	船	ふね	bateau	17
+Mot	切符	きっぷ	billet de transport	17
+Mot	道	みち	chemin	17
+Mot	地図	ちず	carte géographique	17
+Mot	橋	はし	pont	17
+Mot	信号	しんごう	feu de circulation	17
+Mot	旅行	りょこう	voyage	17
+Mot	歩く	あるく	marcher	17
+Mot	走る	はしる	courir	17
+Mot	乗る	のる	monter à bord	17
+Mot	降りる	おりる	descendre d’un véhicule	17
+Mot	曲がる	まがる	tourner	17
+Mot	渡る	わたる	traverser	17
+Mot	上	うえ	au-dessus	18
+Mot	下	した	en dessous	18
+Mot	中	なか	intérieur	18
+Mot	外	そと	extérieur	18
+Mot	前	まえ	devant	18
+Mot	後ろ	うしろ	derrière	18
+Mot	右	みぎ	droite	18
+Mot	左	ひだり	gauche	18
+Mot	東	ひがし	est	18
+Mot	西	にし	ouest	18
+Mot	南	みなみ	sud	18
+Mot	北	きた	nord	18
+Mot	隣	となり	juste à côté	18
+Mot	近く	ちかく	voisinage	18
+Mot	間	あいだ	entre	18
+Mot	向こう	むこう	de l’autre côté	18
+Mot	入り口	いりぐち	entrée	18
+Mot	出口	でぐち	sortie	18
+Mot	まっすぐ	まっすぐ	tout droit	18
+Mot	次	つぎ	suivant	18
+Mot	山	やま	montagne	19
+Mot	川	かわ	rivière	19
+Mot	海	うみ	mer	19
+Mot	空	そら	ciel	19
+Mot	雨	あめ	pluie	19
+Mot	雪	ゆき	neige	19
+Mot	風	かぜ	vent	19
+Mot	雲	くも	nuage	19
+Mot	天気	てんき	météo	19
+Mot	晴れ	はれ	temps dégagé	19
+Mot	春	はる	printemps	19
+Mot	夏	なつ	été	19
+Mot	秋	あき	automne	19
+Mot	冬	ふゆ	hiver	19
+Mot	暑い	あつい	chaud (météo)	19
+Mot	寒い	さむい	froid (météo)	19
+Mot	暖かい	あたたかい	doux et chaud	19
+Mot	涼しい	すずしい	frais	19
+Mot	冷たい	つめたい	froid au toucher	19
+Mot	熱い	あつい	brûlant	19
+Mot	日	ひ	jour	20
+Mot	月	つき	lune	20
+Mot	火	ひ	feu	20
+Mot	木	き	arbre	20
+Mot	金	きん	or	20
+Mot	土	つち	terre	20
+Mot	花	はな	fleur	20
+Mot	桜	さくら	cerisier	20
+Mot	草	くさ	herbe	20
+Mot	葉	は	feuille	20
+Mot	森	もり	forêt	20
+Mot	石	いし	pierre	20
+Mot	犬	いぬ	chien	20
+Mot	猫	ねこ	chat	20
+Mot	鳥	とり	oiseau	20
+Mot	馬	うま	cheval	20
+Mot	牛	うし	vache	20
+Mot	虫	むし	insecte	20
+Mot	動物	どうぶつ	animal	20
+Mot	池	いけ	étang	20
+Mot	体	からだ	corps	21
+Mot	頭	あたま	tête	21
+Mot	顔	かお	visage	21
+Mot	目	め	œil	21
+Mot	耳	みみ	oreille	21
+Mot	鼻	はな	nez	21
+Mot	口	くち	bouche	21
+Mot	歯	は	dent	21
+Mot	手	て	main	21
+Mot	足	あし	pied ou jambe	21
+Mot	背	せ	taille physique	21
+Mot	お腹	おなか	ventre	21
+Mot	心	こころ	cœur (sentiments)	21
+Mot	病気	びょうき	maladie	21
+Mot	薬	くすり	médicament	21
+Mot	医者	いしゃ	médecin	21
+Mot	痛い	いたい	douloureux	21
+Mot	疲れる	つかれる	se fatiguer	21
+Mot	眠い	ねむい	avoir sommeil	21
+Mot	風邪	かぜ	rhume	21
+Mot	服	ふく	vêtements	22
+Mot	靴	くつ	chaussures	22
+Mot	靴下	くつした	chaussettes	22
+Mot	帽子	ぼうし	chapeau	22
+Mot	シャツ	シャツ	chemise	22
+Mot	ズボン	ズボン	pantalon	22
+Mot	スカート	スカート	jupe	22
+Mot	傘	かさ	parapluie	22
+Mot	鞄	かばん	sac	22
+Mot	財布	さいふ	portefeuille	22
+Mot	お金	おかね	argent	22
+Mot	円	えん	yen	22
+Mot	買い物	かいもの	achats	22
+Mot	色	いろ	couleur	22
+Mot	赤	あか	rouge	22
+Mot	青	あお	bleu	22
+Mot	白	しろ	blanc	22
+Mot	黒	くろ	noir	22
+Mot	緑	みどり	vert	22
+Mot	黄色	きいろ	jaune	22
+Mot	音楽	おんがく	musique	23
+Mot	歌	うた	chanson	23
+Mot	映画	えいが	film	23
+Mot	写真	しゃしん	photo	23
+Mot	絵	え	dessin	23
+Mot	趣味	しゅみ	loisir	23
+Mot	スポーツ	スポーツ	sport	23
+Mot	サッカー	サッカー	football	23
+Mot	野球	やきゅう	baseball	23
+Mot	ゲーム	ゲーム	jeu	23
+Mot	漫画	まんが	manga	23
+Mot	雑誌	ざっし	magazine	23
+Mot	新聞	しんぶん	journal de presse	23
+Mot	手紙	てがみ	lettre	23
+Mot	日記	にっき	journal intime	23
+Mot	散歩	さんぽ	promenade	23
+Mot	泳ぐ	およぐ	nager	23
+Mot	遊ぶ	あそぶ	jouer	23
+Mot	歌う	うたう	chanter	23
+Mot	撮る	とる	photographier	23
+Mot	とても	とても	très	24
+Mot	少し	すこし	un peu	24
+Mot	たくさん	たくさん	beaucoup	24
+Mot	よく	よく	souvent ou bien	24
+Mot	時々	ときどき	parfois	24
+Mot	いつも	いつも	toujours	24
+Mot	あまり	あまり	pas très (avec négation)	24
+Mot	全然	ぜんぜん	pas du tout (avec négation)	24
+Mot	もう	もう	déjà	24
+Mot	まだ	まだ	encore	24
+Mot	ゆっくり	ゆっくり	lentement	24
+Mot	すぐ	すぐ	tout de suite	24
+Mot	一緒に	いっしょに	ensemble	24
+Mot	もっと	もっと	davantage	24
+Mot	また	また	à nouveau	24
+Mot	そして	そして	et puis	24
+Mot	でも	でも	mais	24
+Mot	だから	だから	donc	24
+Mot	たぶん	たぶん	probablement	24
+Mot	本当に	ほんとうに	vraiment	24
+Mot	始まる	はじまる	commencer (intransitif)	25
+Mot	終わる	おわる	finir	25
+Mot	貸す	かす	prêter	25
+Mot	借りる	かりる	emprunter	25
+Mot	送る	おくる	envoyer	25
+Mot	見せる	みせる	montrer	25
+Mot	呼ぶ	よぶ	appeler	25
+Mot	置く	おく	poser	25
+Mot	着る	きる	porter un vêtement	25
+Mot	切る	きる	couper	25
+Mot	脱ぐ	ぬぐ	enlever un vêtement	25
+Mot	住む	すむ	habiter	25
+Mot	出かける	でかける	sortir de chez soi	25
+Mot	着く	つく	arriver	25
+Mot	できる	できる	pouvoir	25
+Mot	欲しい	ほしい	désiré	25
+Mot	多い	おおい	nombreux	25
+Mot	少ない	すくない	peu nombreux	25
+Mot	同じ	おなじ	identique	25
+Mot	違う	ちがう	être différent	25
+Mot	田んぼ	たんぼ	rizière	26
+Mot	一年	いちねん	un an	26
+Mot	一週間	いっしゅうかん	une semaine	26
+Mot	毎朝	まいあさ	chaque matin	26
+Mot	毎晩	まいばん	chaque soir	26
+Mot	午後一時	ごごいちじ	treize heures	26
+Kanji	一	いち	un	5
+Kanji	二	に	deux	5
+Kanji	三	さん	trois	5
+Kanji	四	よん	quatre	5
+Kanji	五	ご	cinq	5
+Kanji	六	ろく	six	5
+Kanji	七	なな	sept	6
+Kanji	八	はち	huit	6
+Kanji	九	きゅう	neuf	6
+Kanji	十	じゅう	dix	6
+Kanji	百	ひゃく	cent	6
+Kanji	千	せん	mille	6
+Kanji	万	まん	dix mille	7
+Kanji	円	えん	yen	7
+Kanji	半	はん	moitié	7
+Kanji	日	ひ/にち	jour	7
+Kanji	月	つき/げつ	lune	7
+Kanji	火	ひ/か	feu	7
+Kanji	水	みず/すい	eau	8
+Kanji	木	き/もく	arbre	8
+Kanji	金	きん	or	8
+Kanji	土	つち/ど	terre	8
+Kanji	年	とし/ねん	année	8
+Kanji	時	とき/じ	temps	8
+Kanji	分	ふん/ぶん	minute	9
+Kanji	今	いま	maintenant	9
+Kanji	毎	まい	chaque	9
+Kanji	週	しゅう	semaine	9
+Kanji	朝	あさ	matin	9
+Kanji	夜	よる	nuit	9
+Kanji	人	ひと/じん	personne	10
+Kanji	男	おとこ	homme	10
+Kanji	女	おんな	femme	10
+Kanji	子	こ	enfant	10
+Kanji	父	ちち	père	10
+Kanji	母	はは	mère	10
+Kanji	友	とも	ami	11
+Kanji	私	わたし	moi	11
+Kanji	名	な	nom	11
+Kanji	目	め	œil	11
+Kanji	耳	みみ	oreille	11
+Kanji	口	くち	bouche	11
+Kanji	手	て	main	12
+Kanji	足	あし	pied	12
+Kanji	何	なに/なん	quoi	12
+Kanji	山	やま	montagne	12
+Kanji	川	かわ	rivière	12
+Kanji	空	そら	ciel	12
+Kanji	海	うみ	mer	13
+Kanji	雨	あめ	pluie	13
+Kanji	花	はな	fleur	13
+Kanji	天	てん	ciel	13
+Kanji	気	き	esprit	13
+Kanji	犬	いぬ	chien	13
+Kanji	魚	さかな	poisson	14
+Kanji	白	しろ	blanc	14
+Kanji	黒	くろ	noir	14
+Kanji	赤	あか	rouge	14
+Kanji	青	あお	bleu	14
+Kanji	春	はる	printemps	14
+Kanji	上	うえ	dessus	15
+Kanji	下	した	dessous	15
+Kanji	中	なか	milieu	15
+Kanji	外	そと	extérieur	15
+Kanji	前	まえ	avant	15
+Kanji	後	うし/ご	après	15
+Kanji	右	みぎ	droite	16
+Kanji	左	ひだり	gauche	16
+Kanji	北	きた	nord	16
+Kanji	南	みなみ	sud	16
+Kanji	東	ひがし	est	16
+Kanji	西	にし	ouest	16
+Kanji	間	あいだ/かん	intervalle	17
+Kanji	国	くに	pays	17
+Kanji	道	みち	chemin	17
+Kanji	本	ほん	livre	17
+Kanji	学	がく	étude	17
+Kanji	生	せい/い	vie	17
+Kanji	校	こう	école	18
+Kanji	先	さき/せん	avant	18
+Kanji	休	やす	repos	18
+Kanji	田	た	rizière	18
+Kanji	車	くるま	voiture	18
+Kanji	電	でん	électricité	18
+Kanji	駅	えき	gare	19
+Kanji	店	みせ	magasin	19
+Kanji	家	いえ	maison	19
+Kanji	社	しゃ	société	19
+Kanji	会	あ/かい	rencontre	19
+Kanji	語	ご	langue	19
+Kanji	行	い/こう	aller	20
+Kanji	来	く/らい	venir	20
+Kanji	見	み	voir	20
+Kanji	聞	き	écouter	20
+Kanji	食	た	manger	20
+Kanji	飲	の	boire	20
+Kanji	読	よ	lire	21
+Kanji	書	か	écrire	21
+Kanji	話	はな	parler	21
+Kanji	買	か	acheter	21
+Kanji	入	はい	entrer	21
+Kanji	出	で	sortir	21
+Kanji	立	た	debout	22
+Kanji	大	おお/だい	grand	22
+Kanji	小	ちい/しょう	petit	22
+Kanji	新	あたら/しん	nouveau	22
+Kanji	古	ふる	ancien	22
+Kanji	高	たか	haut	22
+Kanji	安	やす	bon marché	23
+Kanji	長	なが	long	23
+Kanji	多	おお	nombreux	23
+Kanji	少	すく/すこ	peu	23
+Kanji	好	す	aimer	23
+Kanji	早	はや	tôt	23
+Hiragana	あ	あ	a	1
+Hiragana	い	い	i	1
+Hiragana	う	う	u	1
+Hiragana	え	え	e	1
+Hiragana	お	お	o	1
+Hiragana	か	か	ka	1
+Hiragana	き	き	ki	1
+Hiragana	く	く	ku	1
+Hiragana	け	け	ke	1
+Hiragana	こ	こ	ko	1
+Hiragana	さ	さ	sa	1
+Hiragana	し	し	shi	1
+Hiragana	す	す	su	1
+Hiragana	せ	せ	se	1
+Hiragana	そ	そ	so	1
+Hiragana	た	た	ta	1
+Hiragana	ち	ち	chi	1
+Hiragana	つ	つ	tsu	1
+Hiragana	て	て	te	1
+Hiragana	と	と	to	1
+Hiragana	な	な	na	1
+Hiragana	に	に	ni	1
+Hiragana	ぬ	ぬ	nu	1
+Hiragana	ね	ね	ne	1
+Hiragana	の	の	no	1
+Hiragana	は	は	ha	2
+Hiragana	ひ	ひ	hi	2
+Hiragana	ふ	ふ	fu	2
+Hiragana	へ	へ	he	2
+Hiragana	ほ	ほ	ho	2
+Hiragana	ま	ま	ma	2
+Hiragana	み	み	mi	2
+Hiragana	む	む	mu	2
+Hiragana	め	め	me	2
+Hiragana	も	も	mo	2
+Hiragana	や	や	ya	2
+Hiragana	ゆ	ゆ	yu	2
+Hiragana	よ	よ	yo	2
+Hiragana	ら	ら	ra	2
+Hiragana	り	り	ri	2
+Hiragana	る	る	ru	2
+Hiragana	れ	れ	re	2
+Hiragana	ろ	ろ	ro	2
+Hiragana	わ	わ	wa	2
+Hiragana	を	を	wo	2
+Hiragana	ん	ん	n	2
+Hiragana	が	が	ga	2
+Hiragana	ぎ	ぎ	gi	2
+Hiragana	ぐ	ぐ	gu	2
+Hiragana	げ	げ	ge	2
+Hiragana	ご	ご	go	2
+Hiragana	ざ	ざ	za	2
+Hiragana	じ	じ	ji	2
+Hiragana	ず	ず	zu	2
+Hiragana	ぜ	ぜ	ze	2
+Hiragana	ぞ	ぞ	zo	2
+Hiragana	だ	だ	da	2
+Hiragana	ぢ	ぢ	di	2
+Hiragana	づ	づ	du	2
+Hiragana	で	で	de	2
+Hiragana	ど	ど	do	2
+Hiragana	ば	ば	ba	2
+Hiragana	び	び	bi	2
+Hiragana	ぶ	ぶ	bu	2
+Hiragana	べ	べ	be	2
+Hiragana	ぼ	ぼ	bo	2
+Hiragana	ぱ	ぱ	pa	2
+Hiragana	ぴ	ぴ	pi	2
+Hiragana	ぷ	ぷ	pu	2
+Hiragana	ぺ	ぺ	pe	2
+Hiragana	ぽ	ぽ	po	2
+Hiragana	きゃ	きゃ	kya	2
+Hiragana	きゅ	きゅ	kyu	2
+Hiragana	きょ	きょ	kyo	2
+Hiragana	しゃ	しゃ	sha	2
+Hiragana	しゅ	しゅ	shu	2
+Hiragana	しょ	しょ	sho	2
+Hiragana	ちゃ	ちゃ	cha	2
+Hiragana	ちゅ	ちゅ	chu	2
+Hiragana	ちょ	ちょ	cho	2
+Hiragana	にゃ	にゃ	nya	2
+Hiragana	にゅ	にゅ	nyu	2
+Hiragana	にょ	にょ	nyo	2
+Hiragana	ひゃ	ひゃ	hya	2
+Hiragana	ひゅ	ひゅ	hyu	2
+Hiragana	ひょ	ひょ	hyo	2
+Hiragana	みゃ	みゃ	mya	2
+Hiragana	みゅ	みゅ	myu	2
+Hiragana	みょ	みょ	myo	2
+Hiragana	りゃ	りゃ	rya	2
+Hiragana	りゅ	りゅ	ryu	2
+Hiragana	りょ	りょ	ryo	2
+Hiragana	ぎゃ	ぎゃ	gya	2
+Hiragana	ぎゅ	ぎゅ	gyu	2
+Hiragana	ぎょ	ぎょ	gyo	2
+Hiragana	じゃ	じゃ	ja	2
+Hiragana	じゅ	じゅ	ju	2
+Hiragana	じょ	じょ	jo	2
+Hiragana	びゃ	びゃ	bya	2
+Hiragana	びゅ	びゅ	byu	2
+Hiragana	びょ	びょ	byo	2
+Hiragana	ぴゃ	ぴゃ	pya	2
+Hiragana	ぴゅ	ぴゅ	pyu	2
+Hiragana	ぴょ	ぴょ	pyo	2
+Katakana	ア	ア	a	3
+Katakana	イ	イ	i	3
+Katakana	ウ	ウ	u	3
+Katakana	エ	エ	e	3
+Katakana	オ	オ	o	3
+Katakana	カ	カ	ka	3
+Katakana	キ	キ	ki	3
+Katakana	ク	ク	ku	3
+Katakana	ケ	ケ	ke	3
+Katakana	コ	コ	ko	3
+Katakana	サ	サ	sa	3
+Katakana	シ	シ	shi	3
+Katakana	ス	ス	su	3
+Katakana	セ	セ	se	3
+Katakana	ソ	ソ	so	3
+Katakana	タ	タ	ta	3
+Katakana	チ	チ	chi	3
+Katakana	ツ	ツ	tsu	3
+Katakana	テ	テ	te	3
+Katakana	ト	ト	to	3
+Katakana	ナ	ナ	na	3
+Katakana	ニ	ニ	ni	3
+Katakana	ヌ	ヌ	nu	3
+Katakana	ネ	ネ	ne	3
+Katakana	ノ	ノ	no	3
+Katakana	ハ	ハ	ha	3
+Katakana	ヒ	ヒ	hi	3
+Katakana	フ	フ	fu	3
+Katakana	ヘ	ヘ	he	3
+Katakana	ホ	ホ	ho	3
+Katakana	マ	マ	ma	3
+Katakana	ミ	ミ	mi	3
+Katakana	ム	ム	mu	3
+Katakana	メ	メ	me	3
+Katakana	モ	モ	mo	3
+Katakana	ヤ	ヤ	ya	3
+Katakana	ユ	ユ	yu	3
+Katakana	ヨ	ヨ	yo	3
+Katakana	ラ	ラ	ra	3
+Katakana	リ	リ	ri	3
+Katakana	ル	ル	ru	3
+Katakana	レ	レ	re	3
+Katakana	ロ	ロ	ro	3
+Katakana	ワ	ワ	wa	3
+Katakana	ヲ	ヲ	wo	3
+Katakana	ン	ン	n	3
+Katakana	ガ	ガ	ga	3
+Katakana	ギ	ギ	gi	3
+Katakana	グ	グ	gu	3
+Katakana	ゲ	ゲ	ge	3
+Katakana	ゴ	ゴ	go	3
+Katakana	ザ	ザ	za	3
+Katakana	ジ	ジ	ji	3
+Katakana	ズ	ズ	zu	3
+Katakana	ゼ	ゼ	ze	3
+Katakana	ゾ	ゾ	zo	3
+Katakana	ダ	ダ	da	3
+Katakana	ヂ	ヂ	di	3
+Katakana	ヅ	ヅ	du	3
+Katakana	デ	デ	de	3
+Katakana	ド	ド	do	3
+Katakana	バ	バ	ba	3
+Katakana	ビ	ビ	bi	3
+Katakana	ブ	ブ	bu	3
+Katakana	ベ	ベ	be	3
+Katakana	ボ	ボ	bo	3
+Katakana	パ	パ	pa	3
+Katakana	ピ	ピ	pi	3
+Katakana	プ	プ	pu	3
+Katakana	ペ	ペ	pe	3
+Katakana	ポ	ポ	po	3
+Katakana	キャ	キャ	kya	3
+Katakana	キュ	キュ	kyu	3
+Katakana	キョ	キョ	kyo	3
+Katakana	シャ	シャ	sha	3
+Katakana	シュ	シュ	shu	3
+Katakana	ショ	ショ	sho	3
+Katakana	チャ	チャ	cha	3
+Katakana	チュ	チュ	chu	3
+Katakana	チョ	チョ	cho	3
+Katakana	ニャ	ニャ	nya	3
+Katakana	ニュ	ニュ	nyu	3
+Katakana	ニョ	ニョ	nyo	3
+Katakana	ヒャ	ヒャ	hya	3
+Katakana	ヒュ	ヒュ	hyu	3
+Katakana	ヒョ	ヒョ	hyo	3
+Katakana	ミャ	ミャ	mya	3
+Katakana	ミュ	ミュ	myu	3
+Katakana	ミョ	ミョ	myo	3
+Katakana	リャ	リャ	rya	3
+Katakana	リュ	リュ	ryu	3
+Katakana	リョ	リョ	ryo	3
+Katakana	ギャ	ギャ	gya	3
+Katakana	ギュ	ギュ	gyu	3
+Katakana	ギョ	ギョ	gyo	3
+Katakana	ジャ	ジャ	ja	3
+Katakana	ジュ	ジュ	ju	3
+Katakana	ジョ	ジョ	jo	3
+Katakana	ビャ	ビャ	bya	3
+Katakana	ビュ	ビュ	byu	3
+Katakana	ビョ	ビョ	byo	3
+Katakana	ピャ	ピャ	pya	3
+Katakana	ピュ	ピュ	pyu	3
+Katakana	ピョ	ピョ	pyo	3

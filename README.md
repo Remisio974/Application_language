@@ -1,6 +1,22 @@
-# Lunora · 0.2.1
+# Lunora · 0.3.0
 
-Premier lecteur Android hors ligne pour les cours de japonais A1. Android 8 ou plus récent. Kotlin, Compose Material 3, Media3. Interface française avec modes clair, sombre et automatique.
+Application Android hors ligne pour les cours de japonais A1. Android 8 ou plus récent. Kotlin, Compose Material 3, Media3. Interface française avec modes clair, sombre et automatique.
+
+## Apprentissage
+
+Les exercices fonctionnent sans importer de manuel. Depuis Accueil, ouvrir la semaine actuelle. Le premier lancement de cette version fixe le début de la semaine 1. Chaque tranche de sept jours fait avancer le programme jusqu’à la semaine 26. Ouvrir une semaine pour en changer l’objectif, l’activité principale et la leçon proposée, ou la définir comme semaine actuelle. L’association aux leçons est une proposition modifiable répartie sur les 26 semaines.
+
+- **Exercices** regroupe les tableaux de kana (46 de base, 25 voisés ou semi-voisés et 33 combinaisons par alphabet), 114 kanji avec lectures sélectionnées, 506 mots et expressions, 48 exercices de grammaire et 26 textes originaux. Les contenus de niveau débutant restent à relire par un enseignant.
+- **Écriture** est accessible sur les fiches des signes individuels. Suivre le point de départ et les traits animés, choisir la tolérance. Ce guidage géométrique ne fait pas de reconnaissance d’écriture. Le carnet quotidien est accessible sous chaque texte.
+- **Audio** utilise uniquement une voix Android japonaise locale installée. Les quiz visuels, les fiches, le tracé et les révisions restent accessibles sans voix.
+- **Révisions** propose en priorité les cartes dues puis les ajouts manuels et le vocabulaire ou les kanji des semaines commencées. Les limites partagées sont de 7 nouvelles cartes et 80 révisions par jour par défaut. La rétention cible vaut 90 %. Les intervalles FSRS-6 sont déterministes, avec une étape de réapprentissage à une minute. Le paquet personnel accepte les fichiers TSV UTF-8 de deux colonnes, jusqu’à 2 000 lignes par import, 300 caractères par champ. L’export des cartes est distinct de la sauvegarde de la progression.
+- **Progrès** affiche la réussite aux quiz, les sept derniers jours, les échéances et une estimation de la maîtrise. Le test du samedi pioche dans les sept derniers jours. Le bilan de 32 questions est un entraînement interne sans équivalence officielle JLPT.
+
+## Ressources et licences
+
+Les coordonnées des traits dans `app/src/main/assets/strokes.tsv` proviennent de [KanjiVG](https://kanjivg.tagaini.net/) © Ulrich Apel, via @madcat/kanjivg 5.0.0. Sélection de 256 signes, extraction des chemins et conversion TSV sous [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Voir KanjiVG-LICENSE.txt dans les assets.
+
+Les paramètres et formules FSRS-6 ont été adaptés en Kotlin à partir de [py-fsrs 6.3.4](https://github.com/open-spaced-repetition/py-fsrs) © Open Spaced Repetition, sous licence MIT. Voir FSRS-LICENSE.txt. LearningTest compare une série de réponses avec cette version de référence.
 
 ## Accueil et préférences
 
@@ -56,4 +72,4 @@ $env:LUNORA_BUNDLE='C:\Packs\Lunora_A1_packs.zip'
 
 ## Périmètre
 
-Les positions et les associations reposent sur les numéros imprimés. La vérification visuelle et auditive sur appareil reste à faire. Les écrans utilisent la planche Nolu et le visuel du croissant fournis dans le projet. La position, les préférences et la séance du jour sont enregistrés via SharedPreferences. Le suivi Room, les révisions espacées, les kana, le tracé, les transcriptions, la séance guidée, les rappels et l’export chiffré restent à développer.
+Les positions et les associations reposent sur les numéros imprimés. La vérification visuelle et auditive sur appareil reste à faire. Les écrans utilisent la planche Nolu et le visuel du croissant fournis dans le projet. La position, les préférences et la séance du jour sont enregistrés via SharedPreferences. Les données d’apprentissage restent dans les préférences privées de l’application. La migration Room, les transcriptions du manuel, les minuteurs, les rappels et la sauvegarde chiffrée restent à développer. Désinstaller efface les données locales.

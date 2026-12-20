@@ -28,7 +28,7 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 
 private enum class Tab(val title:String, val icon:String) {
-    HOME("Accueil","home"), COURSES("Cours","book"), SETTINGS("Paramètres","gear")
+    HOME("Accueil","home"), COURSES("Cours","book"), LEARN("Exercices","cards"), STATS("Progrès","check"), SETTINGS("Réglages","gear")
 }
 
 @Composable fun Lunora(vm:Library=viewModel()) {
@@ -82,13 +82,20 @@ private enum class Tab(val title:String, val icon:String) {
         onBackground=Color(0xff172447),onSurface=Color(0xff172447),onSurfaceVariant=Color(0xff53657a))
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     var selected by rememberSaveable { mutableIntStateOf(-1) }
+    val study=vm.study
+    fun learn(route:String) {
+        study.root(route)
+        tab=Tab.LEARN
+    }
     val course=vm.courses.find { it.id==selected }
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) {
         if(it.isNotEmpty()) { tab=Tab.COURSES; vm.load(it) }
     }
     val importFiles:()->Unit={picker.launch(arrayOf("application/zip","application/x-zip-compressed","application/octet-stream"))}
     BackHandler(course!=null || tab!=Tab.HOME) {
-        if(course!=null) selected=-1 else tab=Tab.HOME
+        if(course!=null) selected=-1
+        else if(tab==Tab.LEARN && study.route.size>1) study.back()
+        else tab=Tab.HOME
     }
     MaterialTheme(colorScheme=scheme) {
         Surface(Modifier.fillMaxSize(),color=bg) {
@@ -109,7 +116,14 @@ private enum class Tab(val title:String, val icon:String) {
                         }
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             when(tab) {
-                                Tab.HOME -> Home(vm,now,importFiles,{tab=Tab.COURSES}) { selected=it }
+                                Tab.LEARN -> Classroom(study,now) { id->
+                                    if(vm.courses.any { it.id==id }) selected=id else tab=Tab.COURSES
+                                }
+                                Tab.STATS -> Progress(study,now) { title,questions->
+                                    learn("menu")
+                                    study.test(title,questions)
+                                }
+                                Tab.HOME -> Home(vm,now,::learn,importFiles,{tab=Tab.COURSES}) { selected=it }
                                 Tab.COURSES -> Courses(vm,importFiles) { selected=it }
                                 Tab.SETTINGS -> Settings(mode,::setMode,animation,
                                     { animation=it; vm.prefs.edit().putBoolean("intro",it).apply() },
@@ -121,8 +135,8 @@ private enum class Tab(val title:String, val icon:String) {
                         }
                         NavigationBar(containerColor=panel,windowInsets=WindowInsets(0)) {
                             Tab.entries.forEach { t ->
-                                NavigationBarItem(tab==t,{tab=t},icon={Glyph(t.icon)},
-                                    label={Text(t.title)},colors=NavigationBarItemDefaults.colors(selectedTextColor=accent))
+                                NavigationBarItem(tab==t,{if(t==Tab.LEARN && tab==t) study.root(); tab=t},icon={Glyph(t.icon)},
+                                    label={Text(t.title,fontSize=11.sp,maxLines=1)},colors=NavigationBarItemDefaults.colors(selectedTextColor=accent))
                             }
                         }
                     }
@@ -133,7 +147,7 @@ private enum class Tab(val title:String, val icon:String) {
     }
 }
 
-@Composable private fun Home(vm:Library,now:LocalDateTime,onImport:()->Unit,
+@Composable private fun Home(vm:Library,now:LocalDateTime,learn:(String)->Unit,onImport:()->Unit,
                             browse:()->Unit,open:(Int)->Unit) {
     val c=vm.courses.find { it.id==vm.last } ?: vm.courses.find { it.id==1 } ?: vm.courses.firstOrNull()
     val page=c?.let(vm::page) ?: 0
@@ -172,6 +186,10 @@ private enum class Tab(val title:String, val icon:String) {
             }
             Glyph("arrow","Voir mes cours")
         }
+        val school=vm.study
+        val week=school.week
+        school.revision
+        Link("Semaine $week sur 26",school.goal(week),"cards") { learn("plan") }
         Text("Ma séance",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.surfaceContainer).padding(14.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
@@ -182,15 +200,23 @@ private enum class Tab(val title:String, val icon:String) {
                 trackColor=colors.primary.copy(alpha=.14f))
             blocks.forEachIndexed { i,(title,time) ->
                 val bit=1 shl i
-                Row(Modifier.fillMaxWidth().toggleable(mask and bit!=0,role=Role.Checkbox) {
+                val mark:(Boolean)->Unit={
                     mask=mask xor bit
                     vm.prefs.edit().putString("day",today).putInt("blocks",mask).apply()
+                }
+                Row(Modifier.fillMaxWidth().clickable {
+                    when(i) {
+                        0 -> learn("review")
+                        1 -> if(c!=null) open(c.id) else learn("plan")
+                        2 -> learn("read:$week")
+                        else -> if(c!=null) open(c.id) else browse()
+                    }
                 }.heightIn(min=58.dp),verticalAlignment=Alignment.CenterVertically) {
                     BadgeIcon(listOf("cards","book","pen","audio")[i],
                         listOf(colors.primary,Color(0xff937aea),Color(0xffd58439),Color(0xff309d9f))[i])
                     Text(title,Modifier.weight(1f).padding(horizontal=8.dp),fontWeight=FontWeight.Medium,fontSize=14.sp)
                     Text("$time min",color=colors.onSurfaceVariant,fontSize=12.sp)
-                    Checkbox(mask and bit!=0,null,modifier=Modifier.padding(start=8.dp),
+                    Checkbox(mask and bit!=0,mark,modifier=Modifier,
                         colors=CheckboxDefaults.colors(checkedColor=colors.primary,checkmarkColor=colors.onPrimary))
                 }
                 if(i<3) HorizontalDivider(color=colors.onSurface.copy(alpha=.08f))

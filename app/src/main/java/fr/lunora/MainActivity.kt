@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.viewModels
 import androidx.activity.compose.*
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
@@ -11,13 +12,17 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
 
 class MainActivity : ComponentActivity() {
+    private val library by viewModels<Library>()
+    override fun onStop() { library.study.stop(); super.onStop() }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { Lunora() }
+        setContent { Lunora(library) }
     }
 }
 
 class Library(private val app: Application): AndroidViewModel(app) {
+    val study=Study(app)
+    override fun onCleared() { study.close() }
     val prefs = app.getSharedPreferences("lunora",0)
     private val root = app.filesDir.resolve("courses")
     var courses by mutableStateOf(listOf<Course>())

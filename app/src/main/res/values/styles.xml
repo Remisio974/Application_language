@@ -1,0 +1,8 @@
+<resources>
+    <style name="LunoraBase" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#070d20</item>
+        <item name="android:statusBarColor">#070d20</item>
+        <item name="android:navigationBarColor">#070d20</item>
+    </style>
+    <style name="LunoraStart" parent="LunoraBase" />
+</resources>

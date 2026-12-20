@@ -284,7 +284,7 @@ private enum class Tab(val title:String, val icon:String) {
         Setting("Ambiance au fil du jour","Pêche, menthe puis bleu nuit",auto,setAuto)
         Setting("Manuel en mode sombre","Pour les pages Irodori",dark,setDark)
         Text("Au démarrage",fontWeight=FontWeight.Bold,fontSize=19.sp)
-        Setting("Animation de Nolu","À l’ouverture de Lunora",animation,setAnimation)
+        Setting("Animation de la lune","À l’ouverture de Lunora",animation,setAnimation)
         TextButton(replay) { Glyph("repeat"); Text("  Revoir l’animation") }
         Text("Audio",fontWeight=FontWeight.Bold,fontSize=19.sp)
         Text("Vitesse de lecture par défaut")

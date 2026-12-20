@@ -1,0 +1,6 @@
+<resources>
+    <style name="LunoraStart" parent="LunoraBase">
+        <item name="android:windowSplashScreenBackground">#070d20</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/empty_splash</item>
+    </style>
+</resources>

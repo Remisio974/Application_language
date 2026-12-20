@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove"/>
     <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
     <application android:allowBackup="false" android:label="Lunora" android:icon="@drawable/lunora"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/LunoraStart">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

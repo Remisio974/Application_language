@@ -1,4 +1,4 @@
-# Lunora · 0.3.0
+# Lunora · 0.3.1
 
 Application Android hors ligne pour les cours de japonais A1. Android 8 ou plus récent. Kotlin, Compose Material 3, Media3. Interface française avec modes clair, sombre et automatique.
 
@@ -22,7 +22,7 @@ Les paramètres et formules FSRS-6 ont été adaptés en Kotlin à partir de [py
 
 L’accueil propose la reprise du dernier cours et une liste quotidienne de quatre activités. Les minutes correspondent aux blocs cochés manuellement, sans minuteur. La liste se réinitialise à la date locale suivante.
 
-Au lancement, toucher l’écran permet de passer les 2,6 secondes d’animation. Dans Paramètres, on peut la désactiver ou la revoir. L’en-tête conserve uniquement le logo à gauche. Le bouton soleil ou lune à droite active un mode fixe.
+Au lancement, le croissant apparaît de haut en bas en 850 ms, reste visible 200 ms puis disparaît en 230 ms. Un toucher passe cette animation. Dans Paramètres, on peut la désactiver ou la revoir. L’en-tête conserve uniquement le logo à gauche. Le bouton soleil ou lune à droite active un mode fixe.
 
 Le mode Auto est clair de 6 h à 18 h et sombre le reste du temps, selon l’heure locale. Le choix du filtre du manuel est indépendant. L’indicateur de la leçon affiche la position de lecture.
 

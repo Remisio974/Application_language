@@ -11,8 +11,8 @@ android {
         applicationId = "fr.lunora"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.6.0"
+        versionCode = 9
+        versionName = "0.6.1"
     }
     buildTypes { getByName("debug") { applicationIdSuffix = ".preview" } }
     buildFeatures { compose = true }

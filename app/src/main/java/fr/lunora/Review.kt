@@ -19,12 +19,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.*
 
-@Composable fun Review(s:Study,now:LocalDateTime,version:Int) {
+@Composable fun Review(s:Study,now:LocalDateTime,version:Int,task:Task?=null) {
     var moment by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(now) { while(true) {moment=System.currentTimeMillis();delay(10000)} }
     val pending=remember(moment,version,s.pins,s.week){s.pending(moment)}
     var filter by rememberSaveable {mutableStateOf("Tout")}
-    val available=pending.filter {filter=="Tout" || it.group==filter}
+    val available=if(task!=null) s.remaining(task) else pending.filter {filter=="Tout" || it.group==filter}
     val c=available.firstOrNull()
     val rate=s.number("retention",90)
     var settings by rememberSaveable {mutableStateOf(false)}
@@ -32,7 +32,7 @@ import kotlinx.coroutines.*
         Title("Révisions")
         Detail("${available.size} disponibles · ${s.number("new"+s.today)} nouvelles vues aujourd’hui")
         val decks=listOf("Tout")+s.entries.map {it.group}.distinct()
-        Options(decks,decks.indexOf(filter)){filter=decks[it]}
+        if(task==null) Options(decks,decks.indexOf(filter)){filter=decks[it]}
         if(c==null) Panel {
             Title("À jour pour cette sélection")
             val next=s.states.values.minOfOrNull {it.due}
@@ -42,6 +42,10 @@ import kotlinx.coroutines.*
             var show by rememberSaveable {mutableStateOf(false)}
             Panel {
                 Detail(c.group+" · "+if(c.id in s.states)"Révision" else "Nouvelle carte")
+                if(c.group=="Perso") {
+                    val ref=s.text("origin:"+c.jp).split(':')
+                    if(ref.size>=2) Detail("Leçon "+ref[0]+" · Page "+((ref[1].toIntOrNull()?:0)+1)+" · "+ref.getOrNull(2).orEmpty())
+                }
                 Text(c.jp,fontSize=if(c.jp.length>8)22.sp else 32.sp,lineHeight=38.sp)
                 if(!show) Button({show=true}) {Text("Afficher la réponse")}
                 else {
@@ -54,8 +58,8 @@ import kotlinx.coroutines.*
                             val m=Fsrs.schedule(s.states[c.id],g,moment,rate)
                             val interval=if(g==1)"1 min" else "${(m.due-m.last)/86400000} j"
                             OutlinedButton({
-                                if(s.pending(System.currentTimeMillis()).any {it.id==c.id})
-                                    s.mark(c,Fsrs.schedule(s.states[c.id],g,System.currentTimeMillis(),rate))
+                                if(if(task!=null) s.remaining(task).firstOrNull()?.id==c.id else s.pending(System.currentTimeMillis()).any {it.id==c.id})
+                                    s.mark(c,Fsrs.schedule(s.states[c.id],g,System.currentTimeMillis(),rate),task)
                             },Modifier.weight(1f),contentPadding=PaddingValues(7.dp)) {
                                 Column(horizontalAlignment=Alignment.CenterHorizontally){ Text(labels[g-1]);Text(interval,fontSize=12.sp) }
                             }
@@ -64,6 +68,7 @@ import kotlinx.coroutines.*
                 }
             }
         }
+        if(task!=null) return@Sheet
         TextButton({settings=!settings}) {Text("Limites et mémorisation")}
         if(settings) Panel {
             Stepper("Nouvelles / jour",s.number("maxNew",7),0,50){s.save("maxNew",it.toString())}

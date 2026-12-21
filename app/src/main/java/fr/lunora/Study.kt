@@ -5,7 +5,7 @@ import android.speech.tts.TextToSpeech
 import androidx.compose.runtime.*
 import java.time.LocalDate
 
-class Study(app:Application) {
+class Study(app:Application,private val p:Section) {
     val route=mutableStateListOf("menu")
     fun go(page:String) { route.add(page) }
     fun back() { if(route.size>1) route.removeAt(route.lastIndex) }
@@ -16,7 +16,7 @@ class Study(app:Application) {
     val curves by lazy { app.assets.open("strokes.tsv").bufferedReader().useLines { lines->
         lines.associate { line->line.substringBefore('\t') to line.split('\t').drop(1) }
     } }
-    private val p=app.getSharedPreferences("learning",0)
+
     var revision by mutableIntStateOf(0)
     val today get()=LocalDate.now()
     var start by mutableLongStateOf(p.getLong("start",today.toEpochDay()))
@@ -26,9 +26,15 @@ class Study(app:Application) {
             start=today.toEpochDay()-(n-1)*7L
             p.edit().putLong("start",start).apply()
         }
-    fun text(k:String,default:String="")=p.getString(k,default)?:default
+    fun text(k:String,default:String="")=p.getString(k,default)
     fun save(k:String,v:String) { p.edit().putString(k,v).apply(); revision++ }
     fun number(k:String,d:Int=0)=text(k).toIntOrNull()?:d
+    fun journalEdit(date:String,value:String,task:Task?) {
+        val edit=p.edit().putString("journal$date",value)
+        if(task!=null && value.isNotBlank() && value!=text("journal$date")) edit.putString(task.key,"done")
+        edit.apply()
+        revision++
+    }
     fun writtenCount()=p.all.keys.count { it.startsWith("written:") }
     fun journal()=p.all.filterKeys { it.startsWith("journal") }.map { it.key.drop(7) to it.value.toString() }.filter {it.second.isNotBlank()}.sortedByDescending {it.first}
     fun goal(n:Int)=text("goal$n",data.weeks[n-1])
@@ -45,12 +51,19 @@ class Study(app:Application) {
         cards.forEach {editor.putString("custom:"+it.jp,it.fr)}
         editor.apply()
     }
-    fun add(front:String,back:String) {
+    fun bookmarks()=p.all.filter { (k,v)->k.startsWith("bookmark:") && v=="1" }.keys.mapNotNull {
+        val fields=it.split(':')
+        runCatching { fields[1].toInt() to fields[2].toInt() }.getOrNull()
+    }.sortedWith(compareBy({ it.first },{ it.second }))
+    fun add(front:String,back:String,origin:String?=null) {
         val c=Entry("Perso",front,front,back,week)
         val rest=custom.filterNot { it.id==c.id }
         custom=rest+c
-        p.edit().putString("custom:$front",back).apply()
-        pin(c)
+        pins=pins+c.id
+        val edit=p.edit().putString("custom:$front",back).putStringSet("pins",pins)
+        if(origin!=null) edit.putString("origin:$front",origin)
+        edit.apply()
+        revision++
     }
     fun pin(c:Entry) {
         pins=pins+c.id
@@ -58,14 +71,22 @@ class Study(app:Application) {
     }
     fun pending(now:Long)=queue(entries,states,pins,week,now,
         number("maxNew",7)-number("new$today"),number("maxDue",80)-number("due$today"))
-    fun mark(c:Entry,m:Memory) {
-        val key=if(c.id in states)"due$today" else "new$today"
-        val hit="recall$today"
+    fun mark(c:Entry,m:Memory,task:Task?=null) {
+        val day=task?.day?:today.toString()
+        val key=if(c.id in states)"due$day" else "new$day"
+        val hit="recall$day"
         val e=p.edit().putString("m:"+c.id,listOf(m.stability,m.difficulty,m.last,m.due,m.seen,m.grade).joinToString("|"))
             .putString(key,(number(key)+1).toString())
             .putString("worked:"+c.id,today.toEpochDay().toString())
             .putString("log:"+m.last,"${c.id}\t${m.grade}\t${m.due}")
         if(m.seen>1 && m.grade>1) e.putString(hit,(number(hit)+1).toString())
+        val activeBatch=task?:Task(today.toString(),0).takeIf {text(it.key)=="open" && remaining(it).any { row->row.id==c.id }}
+        if(activeBatch!=null) {
+            val task=activeBatch
+            val rest=remaining(task).map {it.id}-c.id
+            e.putString(task.key+":cards",org.json.JSONArray(rest).toString())
+            if(rest.isEmpty()) e.putString(task.key,"done")
+        }
         e.apply()
         states[c.id]=m
         revision++

@@ -116,13 +116,13 @@ fun Study.exam():List<Question> {
 }
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable fun Reading(s:Study,n:Int) {
+@Composable fun Reading(s:Study,n:Int,task:Task?=null) {
     val t=s.data.texts[n-1]
     val phrase=s.data.phrases[n-1]
     var ruby by rememberSaveable { mutableStateOf(s.number("ruby",1)==1) }
     var reveal by rememberSaveable {mutableStateOf(false)}
     var token by rememberSaveable {mutableStateOf(t[4])}
-    val date=s.today.toString()
+    val date=task?.day?:s.today.toString()
     var note by rememberSaveable(date) {mutableStateOf(s.text("journal$date"))}
     val forms=mapOf("来ました" to "来る","起きます" to "起きる","食べます" to "食べる","行きます" to "行く",
         "読みます" to "読む","飲みません" to "飲む","飲みます" to "飲む","見ました" to "見る","楽しかった" to "楽しい",
@@ -162,8 +162,9 @@ fun Study.exam():List<Question> {
         }
         Panel {
             Title("Mon carnet")
+            if(remember(task,s.revision){task!=null && s.done(task)}) Detail("Activité terminée · Enregistré")
             Detail("Recopie une phrase ou écris quelques lignes en japonais. Une page par jour, enregistrée sur ce téléphone.")
-            OutlinedTextField(note,{note=it;s.save("journal$date",it)},Modifier.fillMaxWidth(),minLines=3,label={Text(date)})
+            OutlinedTextField(note,{note=it;s.journalEdit(date,it,task)},Modifier.fillMaxWidth(),minLines=3,label={Text(date)})
             var history by remember {mutableStateOf(false)}
             TextButton({history=!history}) {Text("Pages précédentes")}
             if(history) {

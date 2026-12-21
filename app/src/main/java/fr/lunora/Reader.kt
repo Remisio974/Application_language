@@ -22,8 +22,17 @@ import androidx.media3.common.*
 import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.*
 
-@Composable fun Reader(course: Course, vm: Library, dark:Boolean, initialSpeed:Float, close: ()->Unit) {
-    var page by rememberSaveable { mutableIntStateOf(vm.page(course)) }
+@Composable fun Reader(course: Course, vm: Library, dark:Boolean, initialSpeed:Float, task:Task?, close: ()->Unit) {
+    val s=vm.study
+    val listening=task?.takeIf {it.index==3}
+    val lesson=task?.takeIf {it.index==1}
+    val first=remember {
+        val start=vm.page(course)
+        val suggested=if(listening!=null) audioPage(course.pages,start)?:start else start
+        if(task==null) start else s.number(task.key+":page",suggested).coerceIn(course.pages.indices)
+    }
+    val target=if(listening!=null) course.pages[first].flatMap {it.ids}.sorted().firstOrNull() else null
+    var page by rememberSaveable { mutableIntStateOf(first) }
     var zoom by rememberSaveable { mutableFloatStateOf(1f) }
     var speed by rememberSaveable { mutableFloatStateOf(initialSpeed) }
     var loop by remember { mutableStateOf(false) }
@@ -33,22 +42,47 @@ import kotlinx.coroutines.*
     val ctx=LocalContext.current
     val owner=LocalLifecycleOwner.current
     val audio=remember { ExoPlayer.Builder(ctx).build() }
+    fun checkpoint() {
+        if(listening!=null && audio.currentMediaItem?.mediaId==target && !s.done(listening) && audio.currentPosition>0)
+            s.save(listening.key+":ms",audio.currentPosition.toString())
+    }
+    LaunchedEffect(audio) {
+        while(listening!=null) { delay(1000); if(audio.isPlaying) checkpoint() }
+    }
     DisposableEffect(audio,owner) {
-        val observer=LifecycleEventObserver { _,event -> if(event==Lifecycle.Event.ON_STOP) audio.pause() }
+        val observer=LifecycleEventObserver { _,event -> if(event==Lifecycle.Event.ON_STOP) {checkpoint();audio.pause()} }
         owner.lifecycle.addObserver(observer)
         audio.addListener(object:Player.Listener {
-            override fun onIsPlayingChanged(isPlaying:Boolean) { playing=isPlaying }
+            override fun onIsPlayingChanged(isPlaying:Boolean) { playing=isPlaying; if(!isPlaying) checkpoint() }
             override fun onMediaItemTransition(mediaItem:MediaItem?,reason:Int) { track=mediaItem?.mediaId.orEmpty() }
+            override fun onPlaybackStateChanged(playbackState:Int) {
+                if(playbackState==Player.STATE_ENDED && listening!=null && track==target) s.finish(listening)
+            }
             override fun onPlayerError(e:PlaybackException) { error="Impossible de lire cette piste." }
         })
         audio.setAudioAttributes(AudioAttributes.DEFAULT,true)
-        onDispose { owner.lifecycle.removeObserver(observer); audio.release() }
+        onDispose { checkpoint();owner.lifecycle.removeObserver(observer); audio.release() }
     }
-    LaunchedEffect(page) { vm.save(course,page) }
+    LaunchedEffect(page) {
+        if(listening==null) vm.save(course,page)
+        if(task!=null && (lesson!=null || page==first)) s.save(task.key+":page",page.toString())
+    }
+    LaunchedEffect(target) {
+        if(target!=null && listening!=null) {
+            audio.setMediaItem(MediaItem.Builder().setMediaId(target).setUri(Uri.fromFile(course.dir.resolve("$target.mp3"))).build(),
+                if(s.done(listening)) 0L else s.text(listening.key+":ms").toLongOrNull()?:0L)
+            audio.setPlaybackSpeed(speed)
+            audio.prepare()
+        }
+    }
     val zones=course.pages[page]
     val ids=zones.flatMap { it.ids }.distinct().sorted()
     fun play(keys:List<String>) {
         if(keys.isEmpty()) return
+        if(listening!=null && target!=null && !s.done(listening)) {
+            if(target !in keys) {error="Termine d’abord la piste $target.";return}
+            if(audio.playbackState!=Player.STATE_IDLE) { error="";audio.play();return }
+        }
         error=""
         audio.setMediaItems(keys.map {
             MediaItem.Builder().setMediaId(it).setUri(Uri.fromFile(course.dir.resolve("$it.mp3"))).build()
@@ -58,6 +92,7 @@ import kotlinx.coroutines.*
         audio.play()
     }
     fun go(n:Int) {
+        if(lesson!=null && n>page) s.finish(lesson)
         audio.stop()
         audio.clearMediaItems()
         track=""
@@ -71,6 +106,11 @@ import kotlinx.coroutines.*
             TextButton({zoom=(zoom-.5f).coerceAtLeast(1f)},enabled=zoom>1f){ Text("−") }
             Text("${(zoom*100).toInt()} %")
             TextButton({zoom=(zoom+.5f).coerceAtMost(3f)},enabled=zoom<3f){ Text("+") }
+        }
+        val finished=remember(task,s.revision){task!=null && s.done(task)}
+        if(task!=null) {
+            Text(if(finished) "✓ Activité terminée" else if(target!=null) "Écoute · $target · Appuie sur Lire" else if(page==course.pages.lastIndex) "Dernière page · Termine la leçon pour valider." else "Passe à la page suivante pour valider.",
+                Modifier.padding(horizontal=14.dp),color=MaterialTheme.colorScheme.primary)
         }
         Box(Modifier.fillMaxWidth().weight(1f),contentAlignment=Alignment.Center) {
             key(page) {
@@ -89,10 +129,11 @@ import kotlinx.coroutines.*
                 else if(error.isEmpty()) CircularProgressIndicator()
             }
         }
+        key(page) { Tools(vm,course,page,track) }
         if(error.isNotEmpty()) Text(error,color=MaterialTheme.colorScheme.error)
         if(ids.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal=8.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                ids.forEach { id ->
+                ids.filter { target==null || finished || it==target }.forEach { id ->
                     FilterChip(track==id,{play(listOf(id))},{Text("▶ $id")})
                 }
             }
@@ -102,21 +143,23 @@ import kotlinx.coroutines.*
                     else if(track.isEmpty() || audio.playbackState==Player.STATE_ENDED) play(listOf(track.ifEmpty { ids.first() }))
                     else audio.play()
                 }) { Text(if(playing) "Pause" else "Lire") }
-                TextButton({play(ids)}) { Text("Toute la page") }
+                if(listening==null) TextButton({play(ids)}) { Text("Toute la page") }
                 TextButton({
                     speed=when(speed){1f->1.25f;1.25f->.75f;else->1f}
                     audio.setPlaybackSpeed(speed)
                 }) { Text(speed.toString().replace('.',',')+"×") }
-                FilterChip(loop,{
+                if(listening==null) FilterChip(loop,{
                     loop=!loop
                     audio.repeatMode=if(loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
                 },{ Text("Boucle") })
             }
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.CenterVertically) {
-            TextButton({go(page-1)},enabled=page>0){Text("‹ Préc.")}
+            TextButton({go(page-1)},enabled=listening==null && page>0){Text("‹ Préc.")}
             Text("${page+1} / ${course.pages.size}")
-            TextButton({go(page+1)},enabled=page<course.pages.lastIndex){Text("Suiv. ›")}
+            if(lesson!=null && page==course.pages.lastIndex)
+                TextButton({s.finish(lesson);close()}) {Text("Finir la leçon")}
+            else TextButton({go(page+1)},enabled=listening==null && page<course.pages.lastIndex){Text("Suiv. ›")}
         }
     }
 }

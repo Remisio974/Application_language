@@ -47,15 +47,19 @@ import kotlin.math.*
     else Detail(s.voice)
 }
 
-@Composable fun Classroom(s:Study,now:LocalDateTime,lesson:(Int)->Unit) {
+@Composable fun Classroom(s:Study,now:LocalDateTime,home:()->Unit,lesson:(Int)->Unit) {
     val page=s.route.last()
     val n=page.substringAfter(':',"").toIntOrNull()?:s.week
     val version=s.revision
     DisposableEffect(page) { onDispose { s.stop() } }
     Column(Modifier.fillMaxSize()) {
-        if(page!="menu") TextButton({s.back()},Modifier.padding(start=10.dp)) { Text("‹  Retour") }
+        if(page!="menu") TextButton({if(page.startsWith("daily:")) home() else s.back()},Modifier.padding(start=10.dp)) { Text("‹  Retour") }
         key(page) {
             when(page.substringBefore(':')) {
+                "daily" -> Task.parse(page)?.let { task->
+                    if(task.index==0) Review(s,now,version,task)
+                    else Reading(s,s.number(task.key+":week",s.week),task)
+                }
                 "plan" -> Plan(s,lesson,version)
                 "deck" -> Deck(s,page.substringAfter(':'),version)
                 "card" -> CardView(s,page.substringAfter(':'))

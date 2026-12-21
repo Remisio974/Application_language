@@ -1,5 +1,6 @@
-# Lunora · 0.3.1
+# Lunora · 0.6.0
 
+Le build debug « Lunora Test » utilise fr.lunora.preview et se lance à côté de la 0.3.1. Les données privées restent séparées. Ne pas désinstaller la version initiale.
 Application Android hors ligne pour les cours de japonais A1. Android 8 ou plus récent. Kotlin, Compose Material 3, Media3. Interface française avec modes clair, sombre et automatique.
 
 ## Apprentissage
@@ -20,7 +21,7 @@ Les paramètres et formules FSRS-6 ont été adaptés en Kotlin à partir de [py
 
 ## Accueil et préférences
 
-L’accueil propose la reprise du dernier cours et une liste quotidienne de quatre activités. Les minutes correspondent aux blocs cochés manuellement, sans minuteur. La liste se réinitialise à la date locale suivante.
+L’accueil propose la reprise du dernier cours et une liste quotidienne de quatre activités. Les minutes sont indicatives. Ouvrir un bloc depuis l’accueil pour suivre sa progression. La dernière carte, le passage à la page suivante, une saisie non vide dans le carnet et la fin de piste valident les activités. Les blocs de la veille restent accessibles le lendemain.
 
 Au lancement, le croissant apparaît de haut en bas en 850 ms, reste visible 200 ms puis disparaît en 230 ms. Un toucher passe cette animation. Dans Paramètres, on peut la désactiver ou la revoir. L’en-tête conserve uniquement le logo à gauche. Le bouton soleil ou lune à droite active un mode fixe.
 
@@ -72,4 +73,38 @@ $env:LUNORA_BUNDLE='C:\Packs\Lunora_A1_packs.zip'
 
 ## Périmètre
 
-Les positions et les associations reposent sur les numéros imprimés. La vérification visuelle et auditive sur appareil reste à faire. Les écrans utilisent la planche Nolu et le visuel du croissant fournis dans le projet. La position, les préférences et la séance du jour sont enregistrés via SharedPreferences. Les données d’apprentissage restent dans les préférences privées de l’application. La migration Room, les transcriptions du manuel, les minuteurs, les rappels et la sauvegarde chiffrée restent à développer. Désinstaller efface les données locales.
+Les positions et les associations reposent sur les numéros imprimés. La vérification visuelle et auditive sur appareil reste à faire. Les écrans utilisent la planche Nolu et le visuel du croissant fournis dans le projet. La progression est migrée vers Room au démarrage. Réglages permet de créer un fichier .lunora non chiffré et de restaurer un profil avec confirmation. Les packs restent à importer séparément. Une installation de test ne peut pas accéder aux données de fr.lunora.
+
+## Lunora Test 0.6.0
+
+L’installation directe de la 0.6.0 suffit. Les APK de test 0.4.0, 0.5.0 et 0.6.0 fournis ensemble partagent le même certificat et utilisent des codes de version croissants. Une recompilation locale génère sa propre signature. Avant de changer de signature, exporter la progression depuis les réglages de la version de test. L’application initiale 0.3.1 utilise un autre identifiant et ne dispose pas de cet export complet.
+
+### Utilisation du manuel
+
+1. Dans Cours, importer le ZIP A1 ou les leçons séparées. Dans ce même écran, toucher « Importer les dialogues (.json) » et sélectionner Lunora-Dialogues-A1.json. Les deux imports sont indépendants.
+2. Ouvrir la leçon 1. Sélectionner la piste 01-02. Si nécessaire, faire défiler horizontalement la barre des outils sous la page pour ouvrir « Dialogue ». Activer ou masquer le romaji. Une piste sans transcription conserve ses commandes audio.
+3. « Marquer » crée un raccourci accessible depuis Cours. « Note » enregistre une note par page. « + Carte » accepte une saisie libre ou une réplique préremplie depuis le dialogue. Les rectos déjà présents dans le paquet personnel sont refusés.
+4. Les durées de séance sont indicatives. Pour reprendre une activité, revenir par la ligne de la séance sur l’accueil. Les activités ouvertes la veille y restent disponibles pendant une journée supplémentaire. Une session d’écoute ne démarre pas le son automatiquement.
+5. Pour changer de téléphone, sauvegarder depuis Réglages, copier le fichier .lunora dans un emplacement privé puis restaurer sur le nouvel appareil. Contrôler le résumé avant de remplacer le profil. Le fichier ne contient ni le manuel, ni les MP3, ni les scripts de dialogue. Réimporter ces ressources sur le nouvel appareil.
+
+### Ressources personnelles et reproduction
+
+Le fichier de dialogues est réservé à l’usage personnel avec l’édition française A1 de la Fondation du Japon. Il reste séparé des sources et de l’APK. Les 191 numéros de piste proviennent des pages de scripts du manuel. La leçon 1 comprend 16 pistes et 32 répliques extraites. La segmentation automatique et les lectures restent à relire et à écouter. La romanisation des leçons 1 et 2 reprend les lignes imprimées lorsqu’elles sont présentes. À partir de la leçon 3 elle est calculée par pykakasi et peut comporter des erreurs de lecture, notamment pour les noms et les particules.
+
+Pour recréer ce fichier sous Windows avec le PDF privé de 515 pages, exécuter les commandes suivantes.
+
+```powershell
+py -m pip install PyMuPDF pykakasi
+py tools/dialogues.py C:\Irodori\manuel.pdf C:\Packs\Lunora-Dialogues-A1.json
+$env:LUNORA_SCRIPTS='C:\Packs\Lunora-Dialogues-A1.json'
+$env:LUNORA_PACKS='C:\Packs'
+$env:LUNORA_BUNDLE='C:\Packs\Lunora_A1_packs.zip'
+.\gradlew.bat assembleDebug testDebugUnitTest --rerun-tasks
+```
+
+### Recette restant à réaliser sur appareil
+
+- Passer de la 0.4 à la 0.5 puis à la 0.6 sans désinstaller. Vérifier les cartes dues, le carnet, les choix d’apparence et la reprise de chaque bloc.
+- Forcer l’arrêt pendant une révision et lors d’une pause audio. Vérifier la carte suivante, la reprise de position et le décompte unique des quatre blocs, y compris au changement de jour.
+- Restaurer le fichier sur un autre téléphone, vérifier la persistance des notes et marque-pages après réimport, tester l’annulation et un fichier tronqué.
+- Contrôler à l’oreille les dialogues, puis vérifier les parcours en mode avion, en mode sombre, avec grande police et TalkBack.

@@ -82,6 +82,7 @@ private enum class Tab(val title:String, val icon:String) {
         onBackground=Color(0xff172447),onSurface=Color(0xff172447),onSurfaceVariant=Color(0xff53657a))
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     var selected by rememberSaveable { mutableIntStateOf(-1) }
+    var active by rememberSaveable { mutableStateOf("") }
     val study=vm.study
     fun learn(route:String) {
         study.root(route)
@@ -93,7 +94,8 @@ private enum class Tab(val title:String, val icon:String) {
     }
     val importFiles:()->Unit={picker.launch(arrayOf("application/zip","application/x-zip-compressed","application/octet-stream"))}
     BackHandler(course!=null || tab!=Tab.HOME) {
-        if(course!=null) selected=-1
+        if(course!=null) {selected=-1; active=""}
+        else if(tab==Tab.LEARN && study.route.last().startsWith("daily:")) {study.root();tab=Tab.HOME}
         else if(tab==Tab.LEARN && study.route.size>1) study.back()
         else tab=Tab.HOME
     }
@@ -103,7 +105,7 @@ private enum class Tab(val title:String, val icon:String) {
                 Column(Modifier.fillMaxSize().background(Brush.verticalGradient(
                     listOf(accent.copy(alpha=.10f),Color.Transparent,bg))).safeDrawingPadding()) {
                     if(course!=null) {
-                        key(course.id) { Reader(course,vm,dark,speed) {selected=-1} }
+                        key(course.id) { Reader(course,vm,dark,speed,Task.parse(active)) {selected=-1;active=""} }
                     } else {
                         Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp),
                             verticalAlignment=Alignment.CenterVertically) {
@@ -116,16 +118,16 @@ private enum class Tab(val title:String, val icon:String) {
                         }
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             when(tab) {
-                                Tab.LEARN -> Classroom(study,now) { id->
+                                Tab.LEARN -> Classroom(study,now,{study.root();tab=Tab.HOME}) { id->
                                     if(vm.courses.any { it.id==id }) selected=id else tab=Tab.COURSES
                                 }
                                 Tab.STATS -> Progress(study,now) { title,questions->
                                     learn("menu")
                                     study.test(title,questions)
                                 }
-                                Tab.HOME -> Home(vm,now,::learn,importFiles,{tab=Tab.COURSES}) { selected=it }
+                                Tab.HOME -> Home(vm,now,::learn,importFiles,{tab=Tab.COURSES}) { id,task-> active=task?.route.orEmpty(); selected=id }
                                 Tab.COURSES -> Courses(vm,importFiles) { selected=it }
-                                Tab.SETTINGS -> Settings(mode,::setMode,animation,
+                                Tab.SETTINGS -> Settings(vm,mode,::setMode,animation,
                                     { animation=it; vm.prefs.edit().putBoolean("intro",it).apply() },
                                     { intro=true },auto,dark,speed,
                                     { auto=it; vm.prefs.edit().putBoolean("auto",it).apply() },
@@ -135,7 +137,7 @@ private enum class Tab(val title:String, val icon:String) {
                         }
                         NavigationBar(containerColor=panel,windowInsets=WindowInsets(0)) {
                             Tab.entries.forEach { t ->
-                                NavigationBarItem(tab==t,{if(t==Tab.LEARN && tab==t) study.root(); tab=t},icon={Glyph(t.icon)},
+                                NavigationBarItem(tab==t,{if((t==Tab.LEARN && tab==t) || study.route.last().startsWith("daily:")) study.root(); tab=t},icon={Glyph(t.icon)},
                                     label={Text(t.title,fontSize=11.sp,maxLines=1)},colors=NavigationBarItemDefaults.colors(selectedTextColor=accent))
                             }
                         }
@@ -148,12 +150,30 @@ private enum class Tab(val title:String, val icon:String) {
 }
 
 @Composable private fun Home(vm:Library,now:LocalDateTime,learn:(String)->Unit,onImport:()->Unit,
-                            browse:()->Unit,open:(Int)->Unit) {
+                            browse:()->Unit,open:(Int,Task?)->Unit) {
     val c=vm.courses.find { it.id==vm.last } ?: vm.courses.find { it.id==1 } ?: vm.courses.firstOrNull()
     val page=c?.let(vm::page) ?: 0
     val date=now.format(DateTimeFormatter.ofPattern("EEEE d MMMM",Locale.FRENCH))
     val today=now.toLocalDate().toString()
-    var mask by remember(today) { mutableIntStateOf(if(vm.prefs.getString("day","")==today) vm.prefs.getInt("blocks",0) else 0) }
+    val school=vm.study
+    val version=school.revision
+    val tasks=List(4){Task(today,it)}
+    val mask=remember(today,version){tasks.fold(0){acc,t->if(school.done(t)) acc or (1 shl t.index) else acc}}
+    var missing by remember {mutableStateOf("")}
+    fun launch(t:Task) {
+        school.begin(t,school.week)
+        if(t.index==0 && school.done(t)) learn("review") else if(t.index==0 || t.index==2) learn(t.route)
+        else {
+            val id=school.number(t.key+":lesson")
+            val target=vm.courses.find {it.id==id}
+            if(target==null) missing="Importe la leçon $id puis reprends ce bloc."
+            else if(t.index==3 && target.tracks.isEmpty()) missing="Cette leçon ne contient aucune piste. Vérifie le pack."
+            else open(id,t)
+        }
+    }
+    if(missing.isNotEmpty()) AlertDialog(onDismissRequest={missing=""},title={Text("Cours indisponible")},
+        text={Text(missing)},confirmButton={TextButton({missing="";onImport()}){Text("Importer")}},
+        dismissButton={TextButton({missing=""}){Text("Retour")}})
     val blocks=listOf("Révision" to 5,"Nouvelle leçon" to 10,"Lecture et écriture" to 5,"Écoute et oral" to 10)
     val minutes=blocks.indices.sumOf { if(mask and (1 shl it)!=0) blocks[it].second else 0 }
     val colors=MaterialTheme.colorScheme
@@ -167,7 +187,7 @@ private enum class Tab(val title:String, val icon:String) {
                     Text(date.uppercase(Locale.FRENCH),color=Color(0xffbcd8ff),style=MaterialTheme.typography.labelSmall,letterSpacing=1.sp)
                     Text(Ambience.at(now.hour,true).greeting+" Rémi !",fontSize=22.sp,fontWeight=FontWeight.Bold)
                     Text(if(c==null) "Prêt pour ton premier cours ?" else "On reprend ensemble ?",fontSize=14.sp)
-                    Button({ if(c==null) onImport() else open(c.id) },enabled=!vm.busy,
+                    Button({ if(c==null) onImport() else open(c.id,null) },enabled=!vm.busy,
                         colors=ButtonDefaults.buttonColors(containerColor=Color(0xffecf5ff),contentColor=Color(0xff173662)),
                         contentPadding=PaddingValues(horizontal=12.dp)) {
                         Glyph(if(c==null) "plus" else "play",modifier=Modifier.size(16.dp))
@@ -186,43 +206,41 @@ private enum class Tab(val title:String, val icon:String) {
             }
             Glyph("arrow","Voir mes cours")
         }
-        val school=vm.study
+        val previous=List(4){ Task(now.toLocalDate().minusDays(1).toString(),it) }.filter { school.text(it.key)=="open" }
+        previous.forEach { t-> Link("Reprendre hier",blocks[t.index].first,"repeat"){launch(t)} }
         val week=school.week
-        school.revision
         Link("Semaine $week sur 26",school.goal(week),"cards") { learn("plan") }
         Text("Ma séance",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.surfaceContainer).padding(14.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
-                Text("$minutes / 30 min",Modifier.weight(1f),fontWeight=FontWeight.Bold)
+                Text("$minutes / 30 min prévues",Modifier.weight(1f),fontWeight=FontWeight.Bold)
                 Text("${mask.countOneBits()} sur 4",color=colors.primary)
             }
             LinearProgressIndicator(progress={minutes/30f},modifier=Modifier.fillMaxWidth().padding(vertical=10.dp),
                 trackColor=colors.primary.copy(alpha=.14f))
             blocks.forEachIndexed { i,(title,time) ->
                 val bit=1 shl i
-                val mark:(Boolean)->Unit={
-                    mask=mask xor bit
-                    vm.prefs.edit().putString("day",today).putInt("blocks",mask).apply()
+                val t=tasks[i]
+                val state=when(school.text(t.key)) {
+                    "done"->"✓ Terminé"
+                    "empty"->"✓ À jour"
+                    "open"->"Reprendre"
+                    else->"À faire"
                 }
-                Row(Modifier.fillMaxWidth().clickable {
-                    when(i) {
-                        0 -> learn("review")
-                        1 -> if(c!=null) open(c.id) else learn("plan")
-                        2 -> learn("read:$week")
-                        else -> if(c!=null) open(c.id) else browse()
-                    }
-                }.heightIn(min=58.dp),verticalAlignment=Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clickable(enabled=!vm.busy){launch(t)}.heightIn(min=62.dp),verticalAlignment=Alignment.CenterVertically) {
                     BadgeIcon(listOf("cards","book","pen","audio")[i],
                         listOf(colors.primary,Color(0xff937aea),Color(0xffd58439),Color(0xff309d9f))[i])
-                    Text(title,Modifier.weight(1f).padding(horizontal=8.dp),fontWeight=FontWeight.Medium,fontSize=14.sp)
+                    Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
+                        Text(title,fontWeight=FontWeight.Medium,fontSize=14.sp)
+                        Text(state,color=if(mask and bit!=0) colors.primary else colors.onSurfaceVariant,fontSize=12.sp)
+                    }
                     Text("$time min",color=colors.onSurfaceVariant,fontSize=12.sp)
-                    Checkbox(mask and bit!=0,mark,modifier=Modifier,
-                        colors=CheckboxDefaults.colors(checkedColor=colors.primary,checkmarkColor=colors.onPrimary))
+                    Glyph("arrow","Ouvrir")
                 }
                 if(i<3) HorizontalDivider(color=colors.onSurface.copy(alpha=.08f))
             }
         }
-        Text(if(minutes==30) "Séance terminée, bravo !" else "Coche chaque activité quand tu l’as terminée.",style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
+        Text(if(minutes==30) "Séance terminée, bravo !" else "Choisis une activité. Ta progression est enregistrée automatiquement.",style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
 
     }
 }
@@ -252,6 +270,8 @@ private enum class Tab(val title:String, val icon:String) {
                     }
                 }
             }
+            Bookmarks(vm,onImport,open)
+            ScriptImport(vm)
             Heading("Bibliothèque")
             if(vm.busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical=12.dp))
             else Button(onImport,Modifier.fillMaxWidth()) { Glyph("plus"); Text("  Importer des packs ZIP") }
@@ -274,7 +294,7 @@ private enum class Tab(val title:String, val icon:String) {
     }
 }
 
-@Composable private fun Settings(mode:Appearance,setMode:(Appearance)->Unit,animation:Boolean,setAnimation:(Boolean)->Unit,
+@Composable private fun Settings(vm:Library,mode:Appearance,setMode:(Appearance)->Unit,animation:Boolean,setAnimation:(Boolean)->Unit,
     replay:()->Unit,auto:Boolean,dark:Boolean,speed:Float,
     setAuto:(Boolean)->Unit,setDark:(Boolean)->Unit,setSpeed:(Float)->Unit) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=19.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -290,6 +310,7 @@ private enum class Tab(val title:String, val icon:String) {
         Text("Vitesse de lecture par défaut")
         val speeds=listOf(.75f,1f,1.25f)
         Choices(listOf("0,75 ×","1 ×","1,25 ×"),speeds.indexOf(speed)) { setSpeed(speeds[it]) }
+        Backups(vm)
     }
 }
 

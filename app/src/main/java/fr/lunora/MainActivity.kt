@@ -13,23 +13,72 @@ import kotlinx.coroutines.*
 
 class MainActivity : ComponentActivity() {
     private val library by viewModels<Library>()
-    override fun onStop() { library.study.stop(); super.onStop() }
+    override fun onStop() { if(library.ready) library.study.stop(); super.onStop() }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { Lunora(library) }
+        setContent {
+            when {
+                library.failed -> androidx.compose.material3.Text("Ouverture impossible. Les données d’origine ont été conservées.")
+                !library.ready -> androidx.compose.material3.CircularProgressIndicator()
+                else -> key(library.generation) {
+                    Lunora(library)
+                    if(library.storage.failure) androidx.compose.material3.AlertDialog(
+                        onDismissRequest={library.storage.failure=false},
+                        title={androidx.compose.material3.Text("Écriture impossible")},
+                        text={androidx.compose.material3.Text("Libère de l’espace et exporte ta progression avant de fermer Lunora.")},
+                        confirmButton={androidx.compose.material3.TextButton({library.storage.failure=false}){androidx.compose.material3.Text("Compris")}})
+                }
+            }
+        }
     }
 }
 
 class Library(private val app: Application): AndroidViewModel(app) {
-    val study=Study(app)
-    override fun onCleared() { study.close() }
-    val prefs = app.getSharedPreferences("lunora",0)
+    var dialogues by mutableStateOf<Scripts>(emptyMap())
+    val storage=Storage(app)
+    var ready by mutableStateOf(false)
+    var failed by mutableStateOf(false)
+    var generation by mutableIntStateOf(0)
+    lateinit var study:Study
+    override fun onCleared() { if(::study.isInitialized) study.close(); storage.close() }
+    val prefs=Section(storage,"lunora")
     private val root = app.filesDir.resolve("courses")
     var courses by mutableStateOf(listOf<Course>())
     var busy by mutableStateOf(false)
     var message by mutableStateOf("")
     var last by mutableIntStateOf(prefs.getInt("last",-1))
-    init { load(emptyList()) }
+    private fun reload() {
+        if(::study.isInitialized) study.close()
+        study=Study(app,Section(storage,"learning"))
+        last=prefs.getInt("last",-1)
+        generation++
+        ready=true
+    }
+    init {
+        viewModelScope.launch {
+            try {
+                storage.open()
+                dialogues=withContext(Dispatchers.IO) {
+                    runCatching { scripts(app.filesDir.resolve("scripts.json").readText()) }.getOrDefault(emptyMap())
+                }
+                reload();load(emptyList())
+            }
+            catch(e:Exception) { failed=true }
+        }
+    }
+    fun restore(data:List<Record>) {
+        if(busy) return
+        busy=true
+        ready=false
+        viewModelScope.launch {
+            try { storage.replace(data);reload();message="Progression restaurée" }
+            catch(e:Exception) { ready=true;message="Restauration impossible" }
+            finally {
+                busy=false
+                android.widget.Toast.makeText(app,message,android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     fun load(uris: List<Uri>) {
         if (busy) return

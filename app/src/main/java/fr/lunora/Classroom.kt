@@ -17,12 +17,12 @@ import kotlin.math.*
 @Composable fun Title(s:String)=Text(s,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleLarge)
 @Composable fun Detail(s:String)=Text(s,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
 @Composable fun Panel(body:@Composable ColumnScope.()->Unit) {
-    Surface(Modifier.fillMaxWidth(),color=MaterialTheme.colorScheme.surfaceContainer,shape=RoundedCornerShape(20.dp)) {
+    Surface(Modifier.fillMaxWidth(),color=MaterialTheme.colorScheme.surfaceContainer,shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)) {
         Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp),content=body)
     }
 }
 @Composable fun Link(title:String,detail:String,icon:String="book",click:()->Unit) {
-    Surface(onClick=click,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(18.dp),color=MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(onClick=click,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(18.dp),color=MaterialTheme.colorScheme.surfaceContainer,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)) {
         Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) { Glyph(icon) }
             Column(Modifier.weight(1f)) {
@@ -73,15 +73,30 @@ import kotlin.math.*
                     items(s.data.texts) { t-> Link(t[1],"Semaine "+t[0],"pen") { s.go("read:"+t[0]) } }
                 }
                 else -> Sheet {
-                    Title("Exercices")
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                        Text("Exercices",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.headlineMedium,modifier=Modifier.weight(1f))
+                        Nolu(Modifier.width(85.dp))
+                    }
                     Link("Semaine ${s.week} sur 26",s.goal(s.week),"book") { s.go("plan") }
                     Link("Révisions du jour","${s.pending(System.currentTimeMillis()).size} cartes disponibles","repeat"){s.go("review")}
-                    Link("Hiragana","あ い う え お  ·  Lire, écouter, tracer","pen"){s.go("deck:Hiragana")}
-                    Link("Katakana","ア イ ウ エ オ  ·  Lire, écouter, tracer","pen"){s.go("deck:Katakana")}
-                    Link("Kanji","114 caractères et leurs exemples","pen"){s.go("deck:Kanji")}
-                    Link("Vocabulaire","506 mots et expressions","cards"){s.go("deck:Mot")}
-                    Link("Grammaire et conjugaison","48 exercices corrigés"){s.go("grammar")}
-                    Link("Lecture et écriture","26 textes et un carnet personnel","pen"){s.go("library")}
+                    val tiles=listOf(Triple("あ","Hiragana","deck:Hiragana"),Triple("ア","Katakana","deck:Katakana"),
+                        Triple("月","Kanji","deck:Kanji"),Triple("言","Vocabulaire","deck:Mot"),
+                        Triple("文","Grammaire","grammar"),Triple("本","Lecture et écriture","library"))
+                    tiles.chunked(2).forEach { pair ->
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                            pair.forEach { (sign,title,route) ->
+                                Surface(onClick={s.go(route)},modifier=Modifier.weight(1f).heightIn(min=112.dp),
+                                    shape=RoundedCornerShape(20.dp),color=MaterialTheme.colorScheme.surfaceContainer,
+                                    border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)) {
+                                    Column(Modifier.padding(12.dp),horizontalAlignment=Alignment.CenterHorizontally,
+                                        verticalArrangement=Arrangement.spacedBy(8.dp,Alignment.CenterVertically)) {
+                                        Text(sign,fontSize=38.sp,color=MaterialTheme.colorScheme.primary)
+                                        Text(title,fontWeight=FontWeight.Medium,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     Detail("Tracés adaptés de KanjiVG © Ulrich Apel · CC BY-SA 3.0 · kanjivg.tagaini.net · @madcat/kanjivg 5.0.0. Planification FSRS-6 © Open Spaced Repetition, MIT.")
                     var show by remember { mutableStateOf(false) }
                     TextButton({show=!show}) { Text("Licences des ressources") }

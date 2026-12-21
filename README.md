@@ -1,4 +1,4 @@
-# Lunora · 0.6.1
+# Lunora · 0.6.2
 
 Le build debug « Lunora Test » utilise fr.lunora.preview et se lance à côté de la 0.3.1. Les données privées restent séparées. Ne pas désinstaller la version initiale.
 Application Android hors ligne pour les cours de japonais A1. Android 8 ou plus récent. Kotlin, Compose Material 3, Media3. Interface française avec modes clair, sombre et automatique.
@@ -23,11 +23,11 @@ Les paramètres et formules FSRS-6 ont été adaptés en Kotlin à partir de [py
 
 L’accueil propose la reprise du dernier cours et une liste quotidienne de quatre activités. Les minutes sont indicatives. Ouvrir un bloc depuis l’accueil pour suivre sa progression. La dernière carte, le passage à la page suivante, une saisie non vide dans le carnet et la fin de piste valident les activités. Les blocs de la veille restent accessibles le lendemain.
 
-Au lancement, le croissant apparaît progressivement en 1,4 s, avec une légère montée et un agrandissement doux. Il reste visible 1 s puis laisse place à l’accueil par un fondu de 800 ms. Le fond bleu nuit reste identique. Un toucher passe cette animation. Dans Paramètres, on peut la désactiver ou la revoir. L’en-tête conserve uniquement le logo à gauche. Le bouton soleil ou lune à droite active un mode fixe.
+Au lancement, le croissant apparaît progressivement en 1,4 s, avec une légère montée et un agrandissement doux. Il reste visible 1 s puis laisse place à l’accueil par un fondu de 800 ms. Le nouveau croissant avec son nuage en aquarelle est affiché intégralement, avec le nom Lunora et le décor Bleu lunaire. Un toucher passe cette animation. Dans Paramètres, on peut la désactiver ou la revoir. L’en-tête conserve uniquement le logo à gauche. Le bouton soleil ou lune à droite active un mode fixe. L’accueil, les cours, les exercices, les progrès et les réglages partagent le décor Jardin céleste Bleu lunaire.
 
 Le mode Auto est clair de 6 h à 18 h et sombre le reste du temps, selon l’heure locale. Le choix du filtre du manuel est indépendant. L’indicateur de la leçon affiche la position de lecture.
 
-Nolu est un nuage lunaire en aquarelle, ivoire et indigo, sur fond transparent. Son apparence reste identique quel que soit le mode. Par défaut, les accents sont pêche de 6 h à 11 h, menthe de 11 h à 18 h et bleu nuit le reste du temps. Dans Paramètres, désactiver « Ambiance au fil du jour » pour conserver les accents bleus. On peut aussi rétablir les couleurs du manuel et régler la vitesse initiale des pistes. Le filtre sombre modifie le rendu des illustrations sans changer les fichiers.
+Nolu est un nuage lunaire en aquarelle, ivoire et indigo, sur fond transparent. Son apparence reste identique quel que soit le mode. Par défaut, les accents restent dans la gamme Bleu lunaire, avec des nuances selon l’heure. Dans Paramètres, désactiver « Ambiance au fil du jour » pour conserver les accents bleus. On peut aussi rétablir les couleurs du manuel et régler la vitesse initiale des pistes. Le filtre sombre modifie le rendu des illustrations sans changer les fichiers.
 
 ## Essayer sur téléphone
 
@@ -75,9 +75,9 @@ $env:LUNORA_BUNDLE='C:\Packs\Lunora_A1_packs.zip'
 
 Les positions et les associations reposent sur les numéros imprimés. La vérification visuelle et auditive sur appareil reste à faire. Les écrans utilisent la nouvelle illustration Nolu et le visuel du croissant fournis dans le projet. La progression est migrée vers Room au démarrage. Réglages permet de créer un fichier .lunora non chiffré et de restaurer un profil avec confirmation. Les packs restent à importer séparément. Une installation de test ne peut pas accéder aux données de fr.lunora.
 
-## Lunora Test 0.6.1
+## Lunora Test 0.6.2
 
-L’installation directe de la 0.6.1 sur Lunora Test 0.6.0 suffit. Les APK de test 0.4.0, 0.5.0, 0.6.0 et 0.6.1 fournis ensemble partagent le même certificat et utilisent des codes de version croissants. Une recompilation locale génère sa propre signature. Avant de changer de signature, exporter la progression depuis les réglages de la version de test. L’application initiale 0.3.1 utilise un autre identifiant et ne dispose pas de cet export complet.
+L’installation directe de la 0.6.2 sur Lunora Test 0.6.1 suffit. Les APK de test 0.4.0, 0.5.0, 0.6.0, 0.6.1 et 0.6.2 fournis ensemble partagent le même certificat et utilisent des codes de version croissants. Une recompilation locale génère sa propre signature. Avant de changer de signature, exporter la progression depuis les réglages de la version de test. L’application initiale 0.3.1 utilise un autre identifiant et ne dispose pas de cet export complet.
 
 ### Utilisation du manuel
 

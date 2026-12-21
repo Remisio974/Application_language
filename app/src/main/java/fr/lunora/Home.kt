@@ -14,6 +14,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.selection.toggleable
@@ -59,26 +61,28 @@ private enum class Tab(val title:String, val icon:String) {
             isAppearanceLightNavigationBars=light
         }
         if(android.os.Build.VERSION.SDK_INT<35) {
-            val bar=if(light) 0xfff4f7fb.toInt() else 0xff0a1125.toInt()
+            val bar=if(light) 0xfff4f7fb.toInt() else 0xff0d172c.toInt()
             window.statusBarColor=bar
             window.navigationBarColor=bar
         }
     }
     val mood=Ambience.at(now.hour,auto)
     val accent=if(night) Color(mood.accent) else when(mood) {
-        Ambience.DAWN -> Color(0xff984727)
-        Ambience.DAY -> Color(0xff14695d)
-        Ambience.NIGHT -> Color(0xff345994)
+        Ambience.DAWN -> Color(0xff345994)
+        Ambience.DAY -> Color(0xff315f91)
+        Ambience.NIGHT -> Color(0xff315586)
     }
-    val panel=if(night) Color(mood.panel) else Color.White
+    val panel=if(night) Color(mood.panel) else Color(0xffe7eef9)
     val bg=if(night) Color(mood.background) else Color(0xfff4f7fb)
     val scheme=if(night) darkColorScheme(primary=accent,onPrimary=bg,background=bg,surface=bg,
         secondary=accent,surfaceContainer=panel,surfaceContainerHigh=panel,surfaceContainerHighest=panel,
         secondaryContainer=accent.copy(alpha=.18f),onSecondaryContainer=accent,
+        outline=Color(0xff7086a5),outlineVariant=Color(0xff506583),
         onBackground=Color(0xfff5f6ff),onSurface=Color(0xfff5f6ff),onSurfaceVariant=Color(0xffbec8d8))
     else lightColorScheme(primary=accent,onPrimary=Color.White,background=bg,surface=bg,
         secondary=accent,surfaceContainer=panel,surfaceContainerHigh=panel,surfaceContainerHighest=panel,
         secondaryContainer=accent.copy(alpha=.12f),onSecondaryContainer=accent,
+        outline=Color(0xff8096af),outlineVariant=Color(0xffc4d2e6),
         onBackground=Color(0xff172447),onSurface=Color(0xff172447),onSurfaceVariant=Color(0xff53657a))
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     var selected by rememberSaveable { mutableIntStateOf(-1) }
@@ -103,13 +107,14 @@ private enum class Tab(val title:String, val icon:String) {
         Surface(Modifier.fillMaxSize(),color=bg) {
             Box(Modifier.fillMaxSize()) {
                 Column(Modifier.fillMaxSize().background(Brush.verticalGradient(
-                    listOf(accent.copy(alpha=.10f),Color.Transparent,bg))).safeDrawingPadding()) {
+                    listOf(accent.copy(alpha=.06f),Color.Transparent,bg))).safeDrawingPadding()) {
                     if(course!=null) {
                         key(course.id) { Reader(course,vm,dark,speed,Task.parse(active)) {selected=-1;active=""} }
                     } else {
                         Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp),
                             verticalAlignment=Alignment.CenterVertically) {
                             Logo(39.dp)
+                            Text("Lunora",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
                             Spacer(Modifier.weight(1f))
                             FilledIconButton({ setMode(if(night) Appearance.LIGHT else Appearance.DARK) },
                                 colors=IconButtonDefaults.filledIconButtonColors(containerColor=panel,contentColor=accent)) {
@@ -117,6 +122,9 @@ private enum class Tab(val title:String, val icon:String) {
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth()) {
+                            Image(painterResource(R.drawable.jardin),null,
+                                Modifier.fillMaxWidth().height(220.dp).align(Alignment.TopCenter),
+                                alpha=if(night) .52f else .18f,contentScale=ContentScale.FillBounds)
                             when(tab) {
                                 Tab.LEARN -> Classroom(study,now,{study.root();tab=Tab.HOME}) { id->
                                     if(vm.courses.any { it.id==id }) selected=id else tab=Tab.COURSES
@@ -135,7 +143,7 @@ private enum class Tab(val title:String, val icon:String) {
                                     { speed=it; vm.prefs.edit().putFloat("speed",it).apply() })
                             }
                         }
-                        NavigationBar(containerColor=panel,windowInsets=WindowInsets(0)) {
+                        NavigationBar(containerColor=bg,windowInsets=WindowInsets(0)) {
                             Tab.entries.forEach { t ->
                                 NavigationBarItem(tab==t,{if((t==Tab.LEARN && tab==t) || study.route.last().startsWith("daily:")) study.root(); tab=t},icon={Glyph(t.icon)},
                                     label={Text(t.title,fontSize=11.sp,maxLines=1)},colors=NavigationBarItemDefaults.colors(selectedTextColor=accent))
@@ -178,40 +186,39 @@ private enum class Tab(val title:String, val icon:String) {
     val minutes=blocks.indices.sumOf { if(mask and (1 shl it)!=0) blocks[it].second else 0 }
     val colors=MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=19.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
-            .background(Brush.horizontalGradient(listOf(Color(0xff19386a),Color(0xff10244a))))) {
+        Box(Modifier.fillMaxWidth().heightIn(min=154.dp)) {
             Nolu(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.44f).widthIn(max=190.dp))
-            CompositionLocalProvider(LocalContentColor provides Color.White) {
-                Column(Modifier.fillMaxWidth(.61f).padding(start=18.dp,top=20.dp,bottom=18.dp),
-                    verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                    Text(date.uppercase(Locale.FRENCH),color=Color(0xffbcd8ff),style=MaterialTheme.typography.labelSmall,letterSpacing=1.sp)
-                    Text(Ambience.at(now.hour,true).greeting+" Rémi !",fontSize=22.sp,fontWeight=FontWeight.Bold)
-                    Text(if(c==null) "Prêt pour ton premier cours ?" else "On reprend ensemble ?",fontSize=14.sp)
-                    Button({ if(c==null) onImport() else open(c.id,null) },enabled=!vm.busy,
-                        colors=ButtonDefaults.buttonColors(containerColor=Color(0xffecf5ff),contentColor=Color(0xff173662)),
-                        contentPadding=PaddingValues(horizontal=12.dp)) {
-                        Glyph(if(c==null) "plus" else "play",modifier=Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(if(vm.busy) "Chargement…" else if(c==null) "Importer" else if(vm.last==c.id) "Reprendre" else "Commencer")
-                    }
-                }
+            Column(Modifier.fillMaxWidth(.60f).padding(top=15.dp,bottom=18.dp),
+                verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text(date.replaceFirstChar{it.uppercase()},color=colors.onSurfaceVariant,style=MaterialTheme.typography.labelMedium)
+                Text(Ambience.at(now.hour,true).greeting+" Rémi !",fontSize=24.sp,fontWeight=FontWeight.Bold)
+                Text("Semaine ${school.week} sur 26",color=colors.primary,
+                    modifier=Modifier.clickable { learn("plan") }.heightIn(min=32.dp))
             }
         }
-        if(c!=null) Row(Modifier.fillMaxWidth().clickable(onClick=browse).heightIn(min=48.dp),
-            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            BadgeIcon("book",colors.primary)
-            Column(Modifier.weight(1f)) {
-                Text(c.title,fontWeight=FontWeight.Bold)
-                Text("Irodori · Page ${page+1} sur ${c.pages.size}",style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
+        Panel {
+            Row(Modifier.fillMaxWidth().clickable(onClick=browse),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                BadgeIcon("book",colors.primary)
+                Column(Modifier.weight(1f)) {
+                    Text(c?.title ?: "Irodori · A1",fontWeight=FontWeight.Bold)
+                    Text(if(c==null) "Importe ton premier cours" else "Irodori · Page ${page+1} sur ${c.pages.size}",
+                        style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
+                }
+                Glyph("arrow","Voir mes cours")
             }
-            Glyph("arrow","Voir mes cours")
+            Button({ if(c==null) onImport() else open(c.id,null) },Modifier.fillMaxWidth(),enabled=!vm.busy) {
+                Glyph(if(c==null) "plus" else "play",modifier=Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(if(vm.busy) "Chargement…" else if(c==null) "Importer" else if(vm.last==c.id) "Reprendre" else "Commencer")
+            }
         }
         val previous=List(4){ Task(now.toLocalDate().minusDays(1).toString(),it) }.filter { school.text(it.key)=="open" }
         previous.forEach { t-> Link("Reprendre hier",blocks[t.index].first,"repeat"){launch(t)} }
         val week=school.week
         Link("Semaine $week sur 26",school.goal(week),"cards") { learn("plan") }
         Text("Ma séance",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.surfaceContainer).padding(14.dp)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.surfaceContainer).border(1.dp,colors.outlineVariant,RoundedCornerShape(22.dp)).padding(14.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text("$minutes / 30 min prévues",Modifier.weight(1f),fontWeight=FontWeight.Bold)
                 Text("${mask.countOneBits()} sur 4",color=colors.primary)
@@ -229,7 +236,7 @@ private enum class Tab(val title:String, val icon:String) {
                 }
                 Row(Modifier.fillMaxWidth().clickable(enabled=!vm.busy){launch(t)}.heightIn(min=62.dp),verticalAlignment=Alignment.CenterVertically) {
                     BadgeIcon(listOf("cards","book","pen","audio")[i],
-                        listOf(colors.primary,Color(0xff937aea),Color(0xffd58439),Color(0xff309d9f))[i])
+                        colors.primary)
                     Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
                         Text(title,fontWeight=FontWeight.Medium,fontSize=14.sp)
                         Text(state,color=if(mask and bit!=0) colors.primary else colors.onSurfaceVariant,fontSize=12.sp)
@@ -298,18 +305,24 @@ private enum class Tab(val title:String, val icon:String) {
     replay:()->Unit,auto:Boolean,dark:Boolean,speed:Float,
     setAuto:(Boolean)->Unit,setDark:(Boolean)->Unit,setSpeed:(Float)->Unit) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=19.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Text("Paramètres",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+        Text("Réglages",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+        Panel {
         Text("Apparence",fontWeight=FontWeight.Bold,fontSize=19.sp)
         Choices(Appearance.entries.map { it.title },mode.ordinal) { setMode(Appearance.entries[it]) }
-        Setting("Ambiance au fil du jour","Pêche, menthe puis bleu nuit",auto,setAuto)
+        Setting("Ambiance au fil du jour","Nuances de bleu selon l’heure",auto,setAuto)
         Setting("Manuel en mode sombre","Pour les pages Irodori",dark,setDark)
+        }
+        Panel {
         Text("Au démarrage",fontWeight=FontWeight.Bold,fontSize=19.sp)
         Setting("Animation de la lune","À l’ouverture de Lunora",animation,setAnimation)
         TextButton(replay) { Glyph("repeat"); Text("  Revoir l’animation") }
+        }
+        Panel {
         Text("Audio",fontWeight=FontWeight.Bold,fontSize=19.sp)
         Text("Vitesse de lecture par défaut")
         val speeds=listOf(.75f,1f,1.25f)
         Choices(listOf("0,75 ×","1 ×","1,25 ×"),speeds.indexOf(speed)) { setSpeed(speeds[it]) }
+        }
         Backups(vm)
     }
 }

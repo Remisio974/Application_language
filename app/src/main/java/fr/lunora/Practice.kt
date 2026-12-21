@@ -192,8 +192,14 @@ fun Study.exam():List<Question> {
     Sheet {
         Title("Mes progrès")
         Panel {
-            Text("Semaine ${s.week} sur 26",fontWeight=FontWeight.Bold)
-            Detail(s.goal(s.week))
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text("Semaine ${s.week} sur 26",fontWeight=FontWeight.Bold)
+                    LinearProgressIndicator(progress={s.week/26f},modifier=Modifier.fillMaxWidth())
+                    Detail(s.goal(s.week))
+                }
+                Nolu(Modifier.width(88.dp))
+            }
             for(g in listOf("Hiragana","Katakana","Kanji","Mot","Grammaire","Phrase")) {
                 val group=s.data.all.filter {it.group==g}
                 val count=group.count(s::mastered)
@@ -218,7 +224,25 @@ fun Study.exam():List<Question> {
             if(missed.isNotEmpty()) Button({start("Mes erreurs",questions(missed))}) {Text("Revoir mes erreurs")}
         }
         Panel {
-            Title("7 derniers jours")
+            Title("Activité de la semaine")
+            val dates=(6L downTo 0L).map { day.minusDays(it) }
+            val counts=dates.map { s.number("total$it")+s.number("new$it")+s.number("due$it") }
+            val maxCount=counts.maxOrNull()?.coerceAtLeast(1) ?: 1
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                dates.forEachIndexed { index,date ->
+                    Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally,
+                        verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text(counts[index].toString(),style=MaterialTheme.typography.labelSmall)
+                        Box(Modifier.fillMaxWidth().height(80.dp),contentAlignment=Alignment.BottomCenter) {
+                            Box(Modifier.fillMaxWidth(.65f).height((80f*counts[index]/maxCount).dp)
+                                .background(MaterialTheme.colorScheme.primary,shape=RoundedCornerShape(6.dp)))
+                        }
+                        Text(date.format(java.time.format.DateTimeFormatter.ofPattern("EEE",java.util.Locale.FRENCH)),
+                            style=MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+            Detail("Réponses aux quiz et passages en révision")
             for(i in 6L downTo 0L) {
                 val date=day.minusDays(i)
                 val label=date.format(java.time.format.DateTimeFormatter.ofPattern("EEE d",java.util.Locale.FRENCH))
